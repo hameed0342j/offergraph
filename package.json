@@ -7,7 +7,15 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "ingest:dubai": "tsx scripts/ingest/viator-dubai.ts",
+    "eval:arbitrate": "tsx scripts/eval/arbitrate.ts",
+    "eval:sample": "tsx scripts/eval/sample-pairs.ts",
+    "eval:match": "tsx scripts/eval/match.ts",
+    "build:catalog": "tsx scripts/build/catalog.ts",
+    "bench:scale": "node --max-old-space-size=4096 node_modules/tsx/dist/cli.mjs scripts/bench/scale.ts",
+    "bench:cost": "tsx scripts/bench/cost.ts",
+    "bench:load": "tsx scripts/bench/load.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

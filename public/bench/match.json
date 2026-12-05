@@ -1,0 +1,259 @@
+{
+ "generatedAt": "2026-12-04T23:30:08.713Z",
+ "status": "awaiting-labels",
+ "corpus": {
+  "source": "Viator Partner API, destination Dubai (828)",
+  "offers": 5578,
+  "listings": 3333,
+  "operators": 846
+ },
+ "labels": {
+  "pairs": 400,
+  "usable": 400,
+  "answered": 0,
+  "answers": 0,
+  "labellers": [],
+  "gold": 0,
+  "disputed": 0,
+  "cantTell": 0,
+  "medianSecondsPerPair": null,
+  "agreement": {
+   "threeClass": null,
+   "sameProduct": null
+  }
+ },
+ "evaluatedOn": "all 0 gold pairs, hand-set weights",
+ "thresholds": {
+  "high": 0.92,
+  "low": 0.3
+ },
+ "weights": {
+  "names": [
+   "bias",
+   "nameJaccard",
+   "nameContain",
+   "sameOperator",
+   "duration",
+   "price",
+   "axisConflicts"
+  ],
+  "hand": [
+   -7,
+   4,
+   3.5,
+   1,
+   1,
+   0.8,
+   -1.2
+  ],
+  "fitted": null
+ },
+ "systems": [
+  {
+   "id": "rules",
+   "name": "Rules only (blocking, vetoes, score; uncertain pairs not merged)",
+   "m": {
+    "n": 0,
+    "accuracy": null,
+    "product": {
+     "precision": null,
+     "recall": null,
+     "f1": null,
+     "falseMergeRate": null,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0
+    },
+    "variant": {
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "confusion": {
+     "classes": [
+      "same-variant",
+      "same-product",
+      "different"
+     ],
+     "rows": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "sweep": [
+  {
+   "threshold": 0.5,
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "falseMergeRate": null,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0
+  },
+  {
+   "threshold": 0.6,
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "falseMergeRate": null,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0
+  },
+  {
+   "threshold": 0.7,
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "falseMergeRate": null,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0
+  },
+  {
+   "threshold": 0.8,
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "falseMergeRate": null,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0
+  },
+  {
+   "threshold": 0.85,
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "falseMergeRate": null,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0
+  },
+  {
+   "threshold": 0.9,
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "falseMergeRate": null,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0
+  },
+  {
+   "threshold": 0.92,
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "falseMergeRate": null,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0
+  },
+  {
+   "threshold": 0.95,
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "falseMergeRate": null,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0
+  },
+  {
+   "threshold": 0.98,
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "falseMergeRate": null,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0
+  }
+ ],
+ "strata": {
+  "same-attraction-different-type": {
+   "n": 0,
+   "accuracy": null,
+   "productAccuracy": null
+  },
+  "ticket-one-axis-apart": {
+   "n": 0,
+   "accuracy": null,
+   "productAccuracy": null
+  },
+  "ticket-same-fingerprint": {
+   "n": 0,
+   "accuracy": null,
+   "productAccuracy": null
+  },
+  "one-operator-score-high": {
+   "n": 0,
+   "accuracy": null,
+   "productAccuracy": null
+  },
+  "one-operator-score-mid-high": {
+   "n": 0,
+   "accuracy": null,
+   "productAccuracy": null
+  },
+  "options-of-one-listing": {
+   "n": 0,
+   "accuracy": null,
+   "productAccuracy": null
+  },
+  "one-operator-score-mid-low": {
+   "n": 0,
+   "accuracy": null,
+   "productAccuracy": null
+  },
+  "two-operators-similar-title": {
+   "n": 0,
+   "accuracy": null,
+   "productAccuracy": null
+  },
+  "two-operators-near-identical": {
+   "n": 0,
+   "accuracy": null,
+   "productAccuracy": null
+  },
+  "one-operator-score-low": {
+   "n": 0,
+   "accuracy": null,
+   "productAccuracy": null
+  }
+ },
+ "llm": {
+  "model": "gemini-3.5-flash-lite",
+  "everyPairBaseline": null,
+  "cascadeOnCorpus": null,
+  "cascadeStages": null
+ }
+}

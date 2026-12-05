@@ -1,0 +1,2407 @@
+{
+ "version": "v1",
+ "overlap": 50,
+ "createdAt": "2026-12-04T23:28:14.079Z",
+ "pairs": [
+  {
+   "id": "p001",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:344918P11:TG10",
+   "b": "viator:5630261P2:TG3"
+  },
+  {
+   "id": "p002",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:209983P83:TG1",
+   "b": "viator:5559828P24:TG2"
+  },
+  {
+   "id": "p003",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:328619P28:TG1",
+   "b": "viator:307082P22:TG1"
+  },
+  {
+   "id": "p004",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:5522970P9:TG1",
+   "b": "viator:131391P28:TG1"
+  },
+  {
+   "id": "p005",
+   "stratum": "one-operator-score-high",
+   "a": "viator:389352P72:TG1",
+   "b": "viator:389352P165:TG1"
+  },
+  {
+   "id": "p006",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:5613099P6:TG6",
+   "b": "viator:270296P90:TG1"
+  },
+  {
+   "id": "p007",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:5577534P11:TG1",
+   "b": "viator:5614776P7:TG1"
+  },
+  {
+   "id": "p008",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:26330P44:TG3",
+   "b": "viator:26330P40:TG3"
+  },
+  {
+   "id": "p009",
+   "stratum": "options-of-one-listing",
+   "a": "viator:449547P23:TG2",
+   "b": "viator:449547P23:TG1"
+  },
+  {
+   "id": "p010",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:289246P1:TG1",
+   "b": "viator:289246P9:TG2"
+  },
+  {
+   "id": "p011",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:323794P4:TG3",
+   "b": "viator:323794P3:TG1"
+  },
+  {
+   "id": "p012",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:414517P61:TG1",
+   "b": "viator:414517P140:TG1"
+  },
+  {
+   "id": "p013",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:461245P35:TG1",
+   "b": "viator:214168P23:TG1"
+  },
+  {
+   "id": "p014",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:461245P35:TG1",
+   "b": "viator:5602904P12:TG3"
+  },
+  {
+   "id": "p015",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:188149P5:TG1",
+   "b": "viator:333229P5:TG1"
+  },
+  {
+   "id": "p016",
+   "stratum": "one-operator-score-high",
+   "a": "viator:9539P7:TG1",
+   "b": "viator:9539P5:TG1"
+  },
+  {
+   "id": "p017",
+   "stratum": "options-of-one-listing",
+   "a": "viator:115140P58:TG5",
+   "b": "viator:115140P58:TG8"
+  },
+  {
+   "id": "p018",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:318345P22:TG3",
+   "b": "viator:318345P19:TG2"
+  },
+  {
+   "id": "p019",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:5576149P15:TG3",
+   "b": "viator:5576149P10:TG1"
+  },
+  {
+   "id": "p020",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:400457P6:TG5",
+   "b": "viator:318345P22:TG3"
+  },
+  {
+   "id": "p021",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:87697P8:DEFAULT",
+   "b": "viator:477838P1:TG1"
+  },
+  {
+   "id": "p022",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:167727P1:TG3",
+   "b": "viator:167727P5:TG2"
+  },
+  {
+   "id": "p023",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:311930P27:TG2",
+   "b": "viator:461245P14:TG1"
+  },
+  {
+   "id": "p024",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:5511442P2:TG1",
+   "b": "viator:330455P1:TG1"
+  },
+  {
+   "id": "p025",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:441246P8:TG8",
+   "b": "viator:5576743P42:TG2"
+  },
+  {
+   "id": "p026",
+   "stratum": "options-of-one-listing",
+   "a": "viator:2168P64:TG1",
+   "b": "viator:2168P64:TG8"
+  },
+  {
+   "id": "p027",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:461245P331:TG2",
+   "b": "viator:461245P344:TG3"
+  },
+  {
+   "id": "p028",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:5614776P11:TG2",
+   "b": "viator:5575390P1:TG1"
+  },
+  {
+   "id": "p029",
+   "stratum": "one-operator-score-low",
+   "a": "viator:110038P15:TG1",
+   "b": "viator:110038P13:TG1"
+  },
+  {
+   "id": "p030",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:333783P1:TG1",
+   "b": "viator:333783P3:TG1"
+  },
+  {
+   "id": "p031",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:441246P27:TG5",
+   "b": "viator:451404P3:TG1"
+  },
+  {
+   "id": "p032",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:312919P1:TG1",
+   "b": "viator:389352P43:TG2"
+  },
+  {
+   "id": "p033",
+   "stratum": "options-of-one-listing",
+   "a": "viator:342167P1:TG4",
+   "b": "viator:342167P1:TG3"
+  },
+  {
+   "id": "p034",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:395128P34:TG3",
+   "b": "viator:5631095P3:TG1"
+  },
+  {
+   "id": "p035",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:26330P34:TG1",
+   "b": "viator:26330P84:TG2"
+  },
+  {
+   "id": "p036",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:415902P40:TG7",
+   "b": "viator:5537440P1:TG2"
+  },
+  {
+   "id": "p037",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:221786P8:TG1",
+   "b": "viator:221786P2:TG1"
+  },
+  {
+   "id": "p038",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:30306P140:TG2",
+   "b": "viator:2168P159:TG8"
+  },
+  {
+   "id": "p039",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:5570038P22:TG4",
+   "b": "viator:5570038P59:TG2"
+  },
+  {
+   "id": "p040",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:444727P16:TG2",
+   "b": "viator:5626027P5:TG1"
+  },
+  {
+   "id": "p041",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:400457P6:TG2",
+   "b": "viator:318345P9:TG2"
+  },
+  {
+   "id": "p042",
+   "stratum": "options-of-one-listing",
+   "a": "viator:7231P4:TG6",
+   "b": "viator:7231P4:TG8"
+  },
+  {
+   "id": "p043",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:39202P8:TG3",
+   "b": "viator:242747P17:TG4"
+  },
+  {
+   "id": "p044",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:420499P11:TG1",
+   "b": "viator:39202P8:TG5"
+  },
+  {
+   "id": "p045",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:311930P33:TG5",
+   "b": "viator:30306P360:TG2"
+  },
+  {
+   "id": "p046",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:130350P9:TG4",
+   "b": "viator:115140P48:TG3"
+  },
+  {
+   "id": "p047",
+   "stratum": "one-operator-score-high",
+   "a": "viator:26330P27:DEFAULT",
+   "b": "viator:26330P1:DEFAULT"
+  },
+  {
+   "id": "p048",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:5579993P1:TG1",
+   "b": "viator:5579993P3:TG1"
+  },
+  {
+   "id": "p049",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:5575245P13:TG3",
+   "b": "viator:5575245P2:TG1"
+  },
+  {
+   "id": "p050",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:179599P1:TG1",
+   "b": "viator:179599P2:TG2"
+  },
+  {
+   "id": "p051",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:252833P24:TG1",
+   "b": "viator:252833P22:TG1"
+  },
+  {
+   "id": "p052",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:318345P12:TG4",
+   "b": "viator:318345P17:TG14"
+  },
+  {
+   "id": "p053",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:415902P112:TG4",
+   "b": "viator:415902P66:TG3"
+  },
+  {
+   "id": "p054",
+   "stratum": "options-of-one-listing",
+   "a": "viator:471693P1:TG13",
+   "b": "viator:471693P1:TG9"
+  },
+  {
+   "id": "p055",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:5620482P1:TG1",
+   "b": "viator:414517P71:TG1"
+  },
+  {
+   "id": "p056",
+   "stratum": "options-of-one-listing",
+   "a": "viator:43635P43:DEFAULT",
+   "b": "viator:43635P43:TG2"
+  },
+  {
+   "id": "p057",
+   "stratum": "one-operator-score-low",
+   "a": "viator:26330P59:TG2",
+   "b": "viator:26330P46:TG3"
+  },
+  {
+   "id": "p058",
+   "stratum": "one-operator-score-low",
+   "a": "viator:26330P36:TG2",
+   "b": "viator:26330P42:TG1"
+  },
+  {
+   "id": "p059",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:328619P37:TG1",
+   "b": "viator:382013P44:TG1"
+  },
+  {
+   "id": "p060",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:5487410P6:TG1",
+   "b": "viator:257060P10:TG1"
+  },
+  {
+   "id": "p061",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:5576743P22:TG1",
+   "b": "viator:5559828P18:TG1"
+  },
+  {
+   "id": "p062",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:26330P40:TG3",
+   "b": "viator:26330P77:TG2"
+  },
+  {
+   "id": "p063",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:5530522P3:TG3",
+   "b": "viator:5576808P6:TG1"
+  },
+  {
+   "id": "p064",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:457042P3:TG3",
+   "b": "viator:457042P14:TG2"
+  },
+  {
+   "id": "p065",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:433996P31:TG3",
+   "b": "viator:131391P3:TG7"
+  },
+  {
+   "id": "p066",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:160362P51:TG1",
+   "b": "viator:160362P39:TG1"
+  },
+  {
+   "id": "p067",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:26330P45:TG6",
+   "b": "viator:26330P8:TG1"
+  },
+  {
+   "id": "p068",
+   "stratum": "one-operator-score-low",
+   "a": "viator:2168P64:TG1",
+   "b": "viator:2168PDXB08:DEFAULT"
+  },
+  {
+   "id": "p069",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:370100P7:TG7",
+   "b": "viator:318345P8:TG2"
+  },
+  {
+   "id": "p070",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:328619P37:TG1",
+   "b": "viator:2168P164:TG1"
+  },
+  {
+   "id": "p071",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:5559828P61:TG1",
+   "b": "viator:323739P6:TG2"
+  },
+  {
+   "id": "p072",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:205742P2:TG1",
+   "b": "viator:205742P1:TG2"
+  },
+  {
+   "id": "p073",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:214049P5:TG1",
+   "b": "viator:214049P1:TG1"
+  },
+  {
+   "id": "p074",
+   "stratum": "one-operator-score-high",
+   "a": "viator:179599P3:TG1",
+   "b": "viator:179599P7:TG3"
+  },
+  {
+   "id": "p075",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:26330P3:TG2",
+   "b": "viator:26330P45:TG8"
+  },
+  {
+   "id": "p076",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:72167P13:TG1",
+   "b": "viator:72167P4:TG1"
+  },
+  {
+   "id": "p077",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:383508P2:TG1",
+   "b": "viator:174196P8:TG3"
+  },
+  {
+   "id": "p078",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:395128P142:TG4",
+   "b": "viator:5559828P2:TG5"
+  },
+  {
+   "id": "p079",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:405818P27:TG1",
+   "b": "viator:311930P33:TG6"
+  },
+  {
+   "id": "p080",
+   "stratum": "options-of-one-listing",
+   "a": "viator:87409P141:TG1",
+   "b": "viator:87409P141:TG2"
+  },
+  {
+   "id": "p081",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:409224P93:TG2",
+   "b": "viator:107845P12:TG1"
+  },
+  {
+   "id": "p082",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:5613099P13:TG2",
+   "b": "viator:242747P186:TG2"
+  },
+  {
+   "id": "p083",
+   "stratum": "one-operator-score-low",
+   "a": "viator:219157P3:TG3",
+   "b": "viator:219157P12:TG1"
+  },
+  {
+   "id": "p084",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:107252P22:TG2",
+   "b": "viator:7365P5:TG1"
+  },
+  {
+   "id": "p085",
+   "stratum": "options-of-one-listing",
+   "a": "viator:204795P2:TG6",
+   "b": "viator:204795P2:TG2"
+  },
+  {
+   "id": "p086",
+   "stratum": "options-of-one-listing",
+   "a": "viator:444727P6:TG2",
+   "b": "viator:444727P6:TG1"
+  },
+  {
+   "id": "p087",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:388844P3:TG1",
+   "b": "viator:388844P9:TG2"
+  },
+  {
+   "id": "p088",
+   "stratum": "one-operator-score-high",
+   "a": "viator:9539P7:TG1",
+   "b": "viator:9539P5:TG2"
+  },
+  {
+   "id": "p089",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:270296P9:TG1",
+   "b": "viator:441246P4:TG10"
+  },
+  {
+   "id": "p090",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:39202P8:TG4",
+   "b": "viator:420499P11:TG1"
+  },
+  {
+   "id": "p091",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:407124P2:TG4",
+   "b": "viator:407124P3:TG2"
+  },
+  {
+   "id": "p092",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:409224P233:TG1",
+   "b": "viator:409224P195:TG1"
+  },
+  {
+   "id": "p093",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:30306P140:TG5",
+   "b": "viator:382013P3:TG1"
+  },
+  {
+   "id": "p094",
+   "stratum": "one-operator-score-high",
+   "a": "viator:26330P78:TG3",
+   "b": "viator:26330P41:TG1"
+  },
+  {
+   "id": "p095",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:337413P4:TG3",
+   "b": "viator:5575245P11:TG1"
+  },
+  {
+   "id": "p096",
+   "stratum": "one-operator-score-low",
+   "a": "viator:359146P1:TG2",
+   "b": "viator:359146P9:TG1"
+  },
+  {
+   "id": "p097",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:457042P14:TG2",
+   "b": "viator:457042P11:TG1"
+  },
+  {
+   "id": "p098",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:29206P227:TG1",
+   "b": "viator:313150P6:TG1"
+  },
+  {
+   "id": "p099",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:242747P27:TG4",
+   "b": "viator:432670P42:TG1"
+  },
+  {
+   "id": "p100",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:242747P17:TG2",
+   "b": "viator:229797P35:TG1"
+  },
+  {
+   "id": "p101",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:389352P6:TG1",
+   "b": "viator:389352P43:TG2"
+  },
+  {
+   "id": "p102",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:407124P1:TG8",
+   "b": "viator:407124P3:TG5"
+  },
+  {
+   "id": "p103",
+   "stratum": "options-of-one-listing",
+   "a": "viator:451833P3:TG2",
+   "b": "viator:451833P3:TG1"
+  },
+  {
+   "id": "p104",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:5542754P1:TG3",
+   "b": "viator:5529776P5:TG1"
+  },
+  {
+   "id": "p105",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:5613099P9:TG2",
+   "b": "viator:323739P6:TG2"
+  },
+  {
+   "id": "p106",
+   "stratum": "one-operator-score-low",
+   "a": "viator:26330P19:DEFAULT",
+   "b": "viator:26330P40:TG2"
+  },
+  {
+   "id": "p107",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:409224P189:TG1",
+   "b": "viator:458059P57:TG1"
+  },
+  {
+   "id": "p108",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:255043P6:TG1",
+   "b": "viator:255043P19:TG1"
+  },
+  {
+   "id": "p109",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:26330P47:TG2",
+   "b": "viator:26330P40:TG3"
+  },
+  {
+   "id": "p110",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:2168P159:TG11",
+   "b": "viator:39202P8:TG5"
+  },
+  {
+   "id": "p111",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:443486P3:TG2",
+   "b": "viator:237375P18:TG1"
+  },
+  {
+   "id": "p112",
+   "stratum": "options-of-one-listing",
+   "a": "viator:5630261P3:TG4",
+   "b": "viator:5630261P3:TG1"
+  },
+  {
+   "id": "p113",
+   "stratum": "one-operator-score-high",
+   "a": "viator:179599P3:TG1",
+   "b": "viator:179599P7:TG2"
+  },
+  {
+   "id": "p114",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:5523184P3:TG7",
+   "b": "viator:487172P1:TG1"
+  },
+  {
+   "id": "p115",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:5576149P13:TG1",
+   "b": "viator:5576149P15:TG2"
+  },
+  {
+   "id": "p116",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:131391P9:TG4",
+   "b": "viator:29206P28:DEFAULT"
+  },
+  {
+   "id": "p117",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:5585161P1:TG2",
+   "b": "viator:5578729P1:TG1"
+  },
+  {
+   "id": "p118",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:307850P35:TG1",
+   "b": "viator:461245P8:TG1"
+  },
+  {
+   "id": "p119",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:89463P72:DEFAULT",
+   "b": "viator:89463P76:TG2"
+  },
+  {
+   "id": "p120",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:106356P1:TG1",
+   "b": "viator:5515502P6:TG3"
+  },
+  {
+   "id": "p121",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:179599P7:TG4",
+   "b": "viator:179599P1:TG3"
+  },
+  {
+   "id": "p122",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:26330P52:TG3",
+   "b": "viator:26330P40:TG3"
+  },
+  {
+   "id": "p123",
+   "stratum": "one-operator-score-low",
+   "a": "viator:26330P41:TG3",
+   "b": "viator:26330P19:TG1"
+  },
+  {
+   "id": "p124",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:130350P4:TG2",
+   "b": "viator:130350P9:TG1"
+  },
+  {
+   "id": "p125",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:105350P38:TG2",
+   "b": "viator:5497382P34:TG3"
+  },
+  {
+   "id": "p126",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:409224P5:TG1",
+   "b": "viator:270296P9:TG1"
+  },
+  {
+   "id": "p127",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:377730P3:TG2",
+   "b": "viator:377730P4:TG2"
+  },
+  {
+   "id": "p128",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:131391P3:TG7",
+   "b": "viator:270296P55:TG3"
+  },
+  {
+   "id": "p129",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:5614776P11:TG1",
+   "b": "viator:91912P94:TG2"
+  },
+  {
+   "id": "p130",
+   "stratum": "one-operator-score-low",
+   "a": "viator:26330P51:TG1",
+   "b": "viator:26330P84:TG5"
+  },
+  {
+   "id": "p131",
+   "stratum": "options-of-one-listing",
+   "a": "viator:382013P24:TG9",
+   "b": "viator:382013P24:TG1"
+  },
+  {
+   "id": "p132",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:311930P1:TG6",
+   "b": "viator:382013P3:TG1"
+  },
+  {
+   "id": "p133",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:48824P3:TG1",
+   "b": "viator:457042P14:TG3"
+  },
+  {
+   "id": "p134",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:389352P108:TG2",
+   "b": "viator:30306P331:TG1"
+  },
+  {
+   "id": "p135",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:174196P4:TG1",
+   "b": "viator:5539388P1:TG1"
+  },
+  {
+   "id": "p136",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:26330P3:TG2",
+   "b": "viator:26330P8:DEFAULT"
+  },
+  {
+   "id": "p137",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:468396P3:TG1",
+   "b": "viator:344918P4:TG4"
+  },
+  {
+   "id": "p138",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:347884P57:TG1",
+   "b": "viator:5562645P154:TG1"
+  },
+  {
+   "id": "p139",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:105350P78:TG1",
+   "b": "viator:461245P32:TG1"
+  },
+  {
+   "id": "p140",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:355754P9:TG1",
+   "b": "viator:355754P1:TG1"
+  },
+  {
+   "id": "p141",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:388693P2:TG1",
+   "b": "viator:108266P15:DEFAULT"
+  },
+  {
+   "id": "p142",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:395128P34:TG3",
+   "b": "viator:5525000P29:TG1"
+  },
+  {
+   "id": "p143",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:335485P1:TG1",
+   "b": "viator:335485P6:TG1"
+  },
+  {
+   "id": "p144",
+   "stratum": "one-operator-score-low",
+   "a": "viator:26330P82:TG6",
+   "b": "viator:26330P49:TG3"
+  },
+  {
+   "id": "p145",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:400457P6:TG3",
+   "b": "viator:318345P9:TG4"
+  },
+  {
+   "id": "p146",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:102252P289:TG2",
+   "b": "viator:7160AQUAV:TG2"
+  },
+  {
+   "id": "p147",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:179599P1:TG2",
+   "b": "viator:5696902P1:TG2"
+  },
+  {
+   "id": "p148",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:108557P44:TG1",
+   "b": "viator:108557P36:DEFAULT"
+  },
+  {
+   "id": "p149",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:462915P2:TG4",
+   "b": "viator:122683P2:DEFAULT"
+  },
+  {
+   "id": "p150",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:5511442P1:TG2",
+   "b": "viator:412052P6:TG1"
+  },
+  {
+   "id": "p151",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:168050P65:TG1",
+   "b": "viator:168050P6:TG1"
+  },
+  {
+   "id": "p152",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:318345P17:TG16",
+   "b": "viator:318345P22:TG3"
+  },
+  {
+   "id": "p153",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:382013P128:TG4",
+   "b": "viator:5613099P13:TG3"
+  },
+  {
+   "id": "p154",
+   "stratum": "one-operator-score-low",
+   "a": "viator:457042P10:TG7",
+   "b": "viator:457042P4:TG2"
+  },
+  {
+   "id": "p155",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:26330P8:TG2",
+   "b": "viator:26330P51:TG1"
+  },
+  {
+   "id": "p156",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:26330P36:TG3",
+   "b": "viator:26330P38:TG2"
+  },
+  {
+   "id": "p157",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:30306P347:TG3",
+   "b": "viator:110914P20:TG2"
+  },
+  {
+   "id": "p158",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:318345P19:TG1",
+   "b": "viator:318345P1:TG9"
+  },
+  {
+   "id": "p159",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:68761P9:TG1",
+   "b": "viator:68761P2:TG3"
+  },
+  {
+   "id": "p160",
+   "stratum": "one-operator-score-low",
+   "a": "viator:89463P58:DEFAULT",
+   "b": "viator:89463P24:TG2"
+  },
+  {
+   "id": "p161",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:207562P3:TG3",
+   "b": "viator:131391P6:TG4"
+  },
+  {
+   "id": "p162",
+   "stratum": "one-operator-score-low",
+   "a": "viator:91421P10:TG3",
+   "b": "viator:91421P12:TG10"
+  },
+  {
+   "id": "p163",
+   "stratum": "options-of-one-listing",
+   "a": "viator:478452P1:TG1",
+   "b": "viator:478452P1:TG5"
+  },
+  {
+   "id": "p164",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:407124P1:TG7",
+   "b": "viator:407124P4:TG2"
+  },
+  {
+   "id": "p165",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:5559828P18:TG1",
+   "b": "viator:328619P28:TG1"
+  },
+  {
+   "id": "p166",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:389352P10:TG12",
+   "b": "viator:389352P152:TG1"
+  },
+  {
+   "id": "p167",
+   "stratum": "one-operator-score-high",
+   "a": "viator:179599P7:TG4",
+   "b": "viator:179599P3:TG1"
+  },
+  {
+   "id": "p168",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:5563432P3:TG1",
+   "b": "viator:5563432P1:TG1"
+  },
+  {
+   "id": "p169",
+   "stratum": "options-of-one-listing",
+   "a": "viator:34459P15:TG4",
+   "b": "viator:34459P15:TG11"
+  },
+  {
+   "id": "p170",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:5613099P13:TG2",
+   "b": "viator:306445P2:TG2"
+  },
+  {
+   "id": "p171",
+   "stratum": "one-operator-score-low",
+   "a": "viator:26330P1:DEFAULT",
+   "b": "viator:26330P59:TG3"
+  },
+  {
+   "id": "p172",
+   "stratum": "options-of-one-listing",
+   "a": "viator:130350P9:TG8",
+   "b": "viator:130350P9:TG7"
+  },
+  {
+   "id": "p173",
+   "stratum": "one-operator-score-low",
+   "a": "viator:108557P13:DEFAULT",
+   "b": "viator:108557P31:DEFAULT"
+  },
+  {
+   "id": "p174",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:188784P16:TG1",
+   "b": "viator:340534P43:TG2"
+  },
+  {
+   "id": "p175",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:30306P140:TG2",
+   "b": "viator:409224P5:TG3"
+  },
+  {
+   "id": "p176",
+   "stratum": "options-of-one-listing",
+   "a": "viator:174196P3:TG1",
+   "b": "viator:174196P3:TG4"
+  },
+  {
+   "id": "p177",
+   "stratum": "one-operator-score-low",
+   "a": "viator:355685P8:TG1",
+   "b": "viator:5666590P3:TG7"
+  },
+  {
+   "id": "p178",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:5550260P4:TG1",
+   "b": "viator:461245P8:TG1"
+  },
+  {
+   "id": "p179",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:5614776P11:TG1",
+   "b": "viator:420499P3:TG3"
+  },
+  {
+   "id": "p180",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:242747P27:TG3",
+   "b": "viator:30306P92:TG2"
+  },
+  {
+   "id": "p181",
+   "stratum": "one-operator-score-high",
+   "a": "viator:5564737P2:TG1",
+   "b": "viator:5564737P1:TG3"
+  },
+  {
+   "id": "p182",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:31687P55:TG1",
+   "b": "viator:31687P56:DEFAULT"
+  },
+  {
+   "id": "p183",
+   "stratum": "one-operator-score-high",
+   "a": "viator:26330P47:TG3",
+   "b": "viator:26330P49:TG3"
+  },
+  {
+   "id": "p184",
+   "stratum": "options-of-one-listing",
+   "a": "viator:328378P1:TG3",
+   "b": "viator:328378P1:TG14"
+  },
+  {
+   "id": "p185",
+   "stratum": "options-of-one-listing",
+   "a": "viator:5556623P1:TG5",
+   "b": "viator:5556623P1:TG6"
+  },
+  {
+   "id": "p186",
+   "stratum": "one-operator-score-low",
+   "a": "viator:384085P36:TG1",
+   "b": "viator:384085P5:TG1"
+  },
+  {
+   "id": "p187",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:123297P32:TG3",
+   "b": "viator:420499P16:TG7"
+  },
+  {
+   "id": "p188",
+   "stratum": "options-of-one-listing",
+   "a": "viator:433996P21:TG1",
+   "b": "viator:433996P21:TG2"
+  },
+  {
+   "id": "p189",
+   "stratum": "one-operator-score-high",
+   "a": "viator:179599P7:TG2",
+   "b": "viator:179599P3:TG5"
+  },
+  {
+   "id": "p190",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:449893P4:TG1",
+   "b": "viator:237375P20:TG2"
+  },
+  {
+   "id": "p191",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:426097P2:TG1",
+   "b": "viator:31687P61:DEFAULT"
+  },
+  {
+   "id": "p192",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:318345P22:TG2",
+   "b": "viator:400457P6:TG3"
+  },
+  {
+   "id": "p193",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:5605398P2:TG2",
+   "b": "viator:5605398P1:TG1"
+  },
+  {
+   "id": "p194",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:255043P133:TG1",
+   "b": "viator:255043P124:TG1"
+  },
+  {
+   "id": "p195",
+   "stratum": "one-operator-score-high",
+   "a": "viator:389352P72:TG2",
+   "b": "viator:389352P165:TG2"
+  },
+  {
+   "id": "p196",
+   "stratum": "options-of-one-listing",
+   "a": "viator:391280P2:TG5",
+   "b": "viator:391280P2:TG2"
+  },
+  {
+   "id": "p197",
+   "stratum": "options-of-one-listing",
+   "a": "viator:5579049P3:TG1",
+   "b": "viator:5579049P3:TG2"
+  },
+  {
+   "id": "p198",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:312897P30:TG1",
+   "b": "viator:464257P82:TG1"
+  },
+  {
+   "id": "p199",
+   "stratum": "one-operator-score-high",
+   "a": "viator:252125P5:TG1",
+   "b": "viator:252125P1:TG1"
+  },
+  {
+   "id": "p200",
+   "stratum": "options-of-one-listing",
+   "a": "viator:246658P4:TG5",
+   "b": "viator:246658P4:TG3"
+  },
+  {
+   "id": "p201",
+   "stratum": "one-operator-score-high",
+   "a": "viator:5564737P5:TG1",
+   "b": "viator:5564737P1:TG3"
+  },
+  {
+   "id": "p202",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:423133P47:TG2",
+   "b": "viator:5680248P7:TG1"
+  },
+  {
+   "id": "p203",
+   "stratum": "one-operator-score-high",
+   "a": "viator:115140P14:TG3",
+   "b": "viator:115140P1:TG2"
+  },
+  {
+   "id": "p204",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:30306P92:TG2",
+   "b": "viator:432670P42:TG2"
+  },
+  {
+   "id": "p205",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:5585161P2:TG1",
+   "b": "viator:5585161P1:TG1"
+  },
+  {
+   "id": "p206",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:26330P36:TG2",
+   "b": "viator:26330P45:TG6"
+  },
+  {
+   "id": "p207",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:264368P1:TG1",
+   "b": "viator:221786P2:TG1"
+  },
+  {
+   "id": "p208",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:2168P101:TG22",
+   "b": "viator:2168P155:TG4"
+  },
+  {
+   "id": "p209",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:16493P274:TG1",
+   "b": "viator:270296P32:TG2"
+  },
+  {
+   "id": "p210",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:7231P30:TG1",
+   "b": "viator:5597084P2:TG1"
+  },
+  {
+   "id": "p211",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:461245P32:TG1",
+   "b": "viator:5550260P4:TG1"
+  },
+  {
+   "id": "p212",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:5580846P6:TG1",
+   "b": "viator:5580846P11:TG1"
+  },
+  {
+   "id": "p213",
+   "stratum": "options-of-one-listing",
+   "a": "viator:5614364P6:TG1",
+   "b": "viator:5614364P6:TG3"
+  },
+  {
+   "id": "p214",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:115140P58:TG6",
+   "b": "viator:115140P1:TG4"
+  },
+  {
+   "id": "p215",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:43635P1:TG4",
+   "b": "viator:43635P29:DEFAULT"
+  },
+  {
+   "id": "p216",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:423133P120:TG3",
+   "b": "viator:105350P22:TG1"
+  },
+  {
+   "id": "p217",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:26330P44:TG3",
+   "b": "viator:62293P14:TG2"
+  },
+  {
+   "id": "p218",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:382013P129:TG5",
+   "b": "viator:43369P55:TG2"
+  },
+  {
+   "id": "p219",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:219157P6:TG1",
+   "b": "viator:219157P34:TG1"
+  },
+  {
+   "id": "p220",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:5581583P11:TG3",
+   "b": "viator:460138P1:TG1"
+  },
+  {
+   "id": "p221",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:89463P104:TG1",
+   "b": "viator:405818P34:TG5"
+  },
+  {
+   "id": "p222",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:409224P25:TG1",
+   "b": "viator:409224P24:TG1"
+  },
+  {
+   "id": "p223",
+   "stratum": "options-of-one-listing",
+   "a": "viator:5566723P9:TG2",
+   "b": "viator:5566723P9:TG4"
+  },
+  {
+   "id": "p224",
+   "stratum": "one-operator-score-low",
+   "a": "viator:130350P4:TG2",
+   "b": "viator:130350P10:TG6"
+  },
+  {
+   "id": "p225",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:457042P14:TG2",
+   "b": "viator:433996P89:TG3"
+  },
+  {
+   "id": "p226",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:457042P14:TG3",
+   "b": "viator:5612212P7:TG4"
+  },
+  {
+   "id": "p227",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:115140P73:TG2",
+   "b": "viator:130350P9:TG7"
+  },
+  {
+   "id": "p228",
+   "stratum": "one-operator-score-high",
+   "a": "viator:26330P41:TG4",
+   "b": "viator:26330P78:TG3"
+  },
+  {
+   "id": "p229",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:458059P63:TG2",
+   "b": "viator:414517P82:TG2"
+  },
+  {
+   "id": "p230",
+   "stratum": "one-operator-score-low",
+   "a": "viator:65258P19:TG1",
+   "b": "viator:65258P2:DEFAULT"
+  },
+  {
+   "id": "p231",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:30306P140:TG5",
+   "b": "viator:414517P3:TG2"
+  },
+  {
+   "id": "p232",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:318345P13:TG3",
+   "b": "viator:412052P1:TG1"
+  },
+  {
+   "id": "p233",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:407124P2:TG2",
+   "b": "viator:5515454P10:TG3"
+  },
+  {
+   "id": "p234",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:297564P16:TG5",
+   "b": "viator:460138P1:TG2"
+  },
+  {
+   "id": "p235",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:62293P2:TG1",
+   "b": "viator:62293P14:TG4"
+  },
+  {
+   "id": "p236",
+   "stratum": "one-operator-score-low",
+   "a": "viator:9497P6:TG1",
+   "b": "viator:9497P8:TG11"
+  },
+  {
+   "id": "p237",
+   "stratum": "one-operator-score-high",
+   "a": "viator:256218P2:TG1",
+   "b": "viator:256218P9:TG1"
+  },
+  {
+   "id": "p238",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:108266P6:DEFAULT",
+   "b": "viator:108266P14:DEFAULT"
+  },
+  {
+   "id": "p239",
+   "stratum": "one-operator-score-low",
+   "a": "viator:409224P25:TG1",
+   "b": "viator:409224P28:TG2"
+  },
+  {
+   "id": "p240",
+   "stratum": "one-operator-score-high",
+   "a": "viator:175556P1:TG1",
+   "b": "viator:175556P7:TG4"
+  },
+  {
+   "id": "p241",
+   "stratum": "one-operator-score-high",
+   "a": "viator:9539P5:TG2",
+   "b": "viator:9539P7:TG3"
+  },
+  {
+   "id": "p242",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:5578380P2:TG1",
+   "b": "viator:466822P20:TG2"
+  },
+  {
+   "id": "p243",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:143379P7:TG1",
+   "b": "viator:26330P42:TG3"
+  },
+  {
+   "id": "p244",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:377730P5:TG2",
+   "b": "viator:466112P1:TG1"
+  },
+  {
+   "id": "p245",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:389352P108:TG2",
+   "b": "viator:5559828P19:TG2"
+  },
+  {
+   "id": "p246",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:179599P3:TG5",
+   "b": "viator:179599P2:TG1"
+  },
+  {
+   "id": "p247",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:323350P1:TG1",
+   "b": "viator:373630P1:TG1"
+  },
+  {
+   "id": "p248",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:242747P12:TG11",
+   "b": "viator:54443P3:TG3"
+  },
+  {
+   "id": "p249",
+   "stratum": "one-operator-score-low",
+   "a": "viator:175556P5:TG1",
+   "b": "viator:175556P7:TG2"
+  },
+  {
+   "id": "p250",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:115140P73:TG2",
+   "b": "viator:130350P9:TG4"
+  },
+  {
+   "id": "p251",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:423133P122:TG2",
+   "b": "viator:382013P97:TG4"
+  },
+  {
+   "id": "p252",
+   "stratum": "one-operator-score-low",
+   "a": "viator:461245P63:TG2",
+   "b": "viator:461245P75:TG1"
+  },
+  {
+   "id": "p253",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:400457P6:TG3",
+   "b": "viator:318345P12:TG3"
+  },
+  {
+   "id": "p254",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:136317P25:TG1",
+   "b": "viator:420499P43:TG1"
+  },
+  {
+   "id": "p255",
+   "stratum": "options-of-one-listing",
+   "a": "viator:373372P1:TG9",
+   "b": "viator:373372P1:TG11"
+  },
+  {
+   "id": "p256",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:415902P36:TG3",
+   "b": "viator:2168P175:TG3"
+  },
+  {
+   "id": "p257",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:176239P10:TG6",
+   "b": "viator:461725P10:TG3"
+  },
+  {
+   "id": "p258",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:414517P8:TG2",
+   "b": "viator:414517P61:TG1"
+  },
+  {
+   "id": "p259",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:441246P27:TG5",
+   "b": "viator:382013P129:TG8"
+  },
+  {
+   "id": "p260",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:5613099P9:TG2",
+   "b": "viator:389352P28:TG6"
+  },
+  {
+   "id": "p261",
+   "stratum": "options-of-one-listing",
+   "a": "viator:103429P2:TG3",
+   "b": "viator:103429P2:TG2"
+  },
+  {
+   "id": "p262",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:344580P2:TG1",
+   "b": "viator:344580P1:TG1"
+  },
+  {
+   "id": "p263",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:30306P360:TG2",
+   "b": "viator:328619P37:TG3"
+  },
+  {
+   "id": "p264",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:62293P2:TG1",
+   "b": "viator:62293P14:TG3"
+  },
+  {
+   "id": "p265",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:5559828P26:TG1",
+   "b": "viator:39202P8:TG4"
+  },
+  {
+   "id": "p266",
+   "stratum": "one-operator-score-low",
+   "a": "viator:89463P64:TG3",
+   "b": "viator:89463P87:TG3"
+  },
+  {
+   "id": "p267",
+   "stratum": "one-operator-score-high",
+   "a": "viator:415902P40:TG14",
+   "b": "viator:415902P2:TG6"
+  },
+  {
+   "id": "p268",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:5576743P27:TG2",
+   "b": "viator:409224P44:TG1"
+  },
+  {
+   "id": "p269",
+   "stratum": "options-of-one-listing",
+   "a": "viator:5576149P18:TG1",
+   "b": "viator:5576149P18:TG2"
+  },
+  {
+   "id": "p270",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:205742P4:TG1",
+   "b": "viator:205742P1:TG1"
+  },
+  {
+   "id": "p271",
+   "stratum": "options-of-one-listing",
+   "a": "viator:17121P1:TG19",
+   "b": "viator:17121P1:TG18"
+  },
+  {
+   "id": "p272",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:91912P94:TG2",
+   "b": "viator:5503410P32:TG1"
+  },
+  {
+   "id": "p273",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:461245P1:TG1",
+   "b": "viator:466112P1:TG1"
+  },
+  {
+   "id": "p274",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:5577534P11:TG1",
+   "b": "viator:465991P44:TG2"
+  },
+  {
+   "id": "p275",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:213783P24:TG2",
+   "b": "viator:213783P12:TG3"
+  },
+  {
+   "id": "p276",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:409224P5:TG4",
+   "b": "viator:39202P8:TG4"
+  },
+  {
+   "id": "p277",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:432670P34:TG1",
+   "b": "viator:30306P255:TG2"
+  },
+  {
+   "id": "p278",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:465991P34:TG1",
+   "b": "viator:89463P115:TG1"
+  },
+  {
+   "id": "p279",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:423133P68:TG4",
+   "b": "viator:423133P108:TG3"
+  },
+  {
+   "id": "p280",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:105350P24:TG2",
+   "b": "viator:5623276P4:TG1"
+  },
+  {
+   "id": "p281",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:91912P94:TG2",
+   "b": "viator:444727P16:TG2"
+  },
+  {
+   "id": "p282",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:5613099P12:TG1",
+   "b": "viator:5631095P31:TG1"
+  },
+  {
+   "id": "p283",
+   "stratum": "one-operator-score-low",
+   "a": "viator:60812P1:TG1",
+   "b": "viator:466112P1:TG1"
+  },
+  {
+   "id": "p284",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:286259P11:TG2",
+   "b": "viator:286259P4:TG1"
+  },
+  {
+   "id": "p285",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:5550260P4:TG1",
+   "b": "viator:467186P9:TG1"
+  },
+  {
+   "id": "p286",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:107252P22:TG1",
+   "b": "viator:107252P33:TG2"
+  },
+  {
+   "id": "p287",
+   "stratum": "one-operator-score-high",
+   "a": "viator:179599P3:TG5",
+   "b": "viator:179599P7:TG1"
+  },
+  {
+   "id": "p288",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:318345P9:TG3",
+   "b": "viator:318345P12:TG3"
+  },
+  {
+   "id": "p289",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:26330P40:TG3",
+   "b": "viator:26330P49:TG2"
+  },
+  {
+   "id": "p290",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:122683P12:TG1",
+   "b": "viator:5605478P5:TG6"
+  },
+  {
+   "id": "p291",
+   "stratum": "one-operator-score-low",
+   "a": "viator:115140P87:TG6",
+   "b": "viator:130350P9:TG6"
+  },
+  {
+   "id": "p292",
+   "stratum": "one-operator-score-high",
+   "a": "viator:179599P3:TG5",
+   "b": "viator:179599P7:TG4"
+  },
+  {
+   "id": "p293",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:297564P12:TG2",
+   "b": "viator:5615835P3:TG1"
+  },
+  {
+   "id": "p294",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:415902P40:TG7",
+   "b": "viator:35862P54:DEFAULT"
+  },
+  {
+   "id": "p295",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:160362P38:TG1",
+   "b": "viator:160362P50:TG1"
+  },
+  {
+   "id": "p296",
+   "stratum": "one-operator-score-high",
+   "a": "viator:26330P47:TG4",
+   "b": "viator:26330P49:TG2"
+  },
+  {
+   "id": "p297",
+   "stratum": "options-of-one-listing",
+   "a": "viator:207562P3:TG3",
+   "b": "viator:207562P3:TG7"
+  },
+  {
+   "id": "p298",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:5576149P1:TG4",
+   "b": "viator:5576149P13:TG3"
+  },
+  {
+   "id": "p299",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:382013P52:TG2",
+   "b": "viator:475038P8:TG1"
+  },
+  {
+   "id": "p300",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:5602904P47:TG2",
+   "b": "viator:5602904P21:TG2"
+  },
+  {
+   "id": "p301",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:91421P45:TG3",
+   "b": "viator:257060P11:TG1"
+  },
+  {
+   "id": "p302",
+   "stratum": "one-operator-score-high",
+   "a": "viator:5696902P2:TG1",
+   "b": "viator:5696902P1:TG3"
+  },
+  {
+   "id": "p303",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:176239P11:TG2",
+   "b": "viator:176239P5:TG4"
+  },
+  {
+   "id": "p304",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:407124P1:TG8",
+   "b": "viator:394062P4:TG3"
+  },
+  {
+   "id": "p305",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:5570038P62:TG3",
+   "b": "viator:5570038P22:TG2"
+  },
+  {
+   "id": "p306",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:318345P9:TG3",
+   "b": "viator:318345P22:TG1"
+  },
+  {
+   "id": "p307",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:294600P2:TG1",
+   "b": "viator:328619P11:TG3"
+  },
+  {
+   "id": "p308",
+   "stratum": "options-of-one-listing",
+   "a": "viator:5530522P3:TG2",
+   "b": "viator:5530522P3:TG3"
+  },
+  {
+   "id": "p309",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:318345P9:TG2",
+   "b": "viator:318345P22:TG1"
+  },
+  {
+   "id": "p310",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:115140P1:TG5",
+   "b": "viator:115140P14:TG2"
+  },
+  {
+   "id": "p311",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:26330P8:DEFAULT",
+   "b": "viator:26330P75:TG2"
+  },
+  {
+   "id": "p312",
+   "stratum": "options-of-one-listing",
+   "a": "viator:7231P8:TG1",
+   "b": "viator:7231P8:TG5"
+  },
+  {
+   "id": "p313",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:409224P42:TG1",
+   "b": "viator:311930P3:TG4"
+  },
+  {
+   "id": "p314",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:29206P28:DEFAULT",
+   "b": "viator:465991P52:TG2"
+  },
+  {
+   "id": "p315",
+   "stratum": "one-operator-score-high",
+   "a": "viator:318345P19:TG2",
+   "b": "viator:400457P6:TG2"
+  },
+  {
+   "id": "p316",
+   "stratum": "one-operator-score-low",
+   "a": "viator:26330P56:TG3",
+   "b": "viator:26330P35:TG1"
+  },
+  {
+   "id": "p317",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:5614776P27:TG2",
+   "b": "viator:465991P3:TG4"
+  },
+  {
+   "id": "p318",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:30306P140:TG3",
+   "b": "viator:5576743P15:TG1"
+  },
+  {
+   "id": "p319",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:400457P6:TG3",
+   "b": "viator:318345P9:TG1"
+  },
+  {
+   "id": "p320",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:337646P4:TG5",
+   "b": "viator:299836P4:TG2"
+  },
+  {
+   "id": "p321",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:176239P7:TG3",
+   "b": "viator:176239P12:TG2"
+  },
+  {
+   "id": "p322",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:5643262P6:TG1",
+   "b": "viator:5649269P21:TG1"
+  },
+  {
+   "id": "p323",
+   "stratum": "one-operator-score-low",
+   "a": "viator:409224P110:TG1",
+   "b": "viator:409224P149:TG1"
+  },
+  {
+   "id": "p324",
+   "stratum": "one-operator-score-low",
+   "a": "viator:2168P149:TG2",
+   "b": "viator:2168PDXB12:TG2"
+  },
+  {
+   "id": "p325",
+   "stratum": "one-operator-score-low",
+   "a": "viator:337413P4:TG2",
+   "b": "viator:337413P1:TG1"
+  },
+  {
+   "id": "p326",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:457042P2:TG4",
+   "b": "viator:457042P7:TG6"
+  },
+  {
+   "id": "p327",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:179599P7:TG3",
+   "b": "viator:179599P1:TG3"
+  },
+  {
+   "id": "p328",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:344918P14:TG5",
+   "b": "viator:313033P5:TG4"
+  },
+  {
+   "id": "p329",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:5514552P3:TG2",
+   "b": "viator:382013P125:TG2"
+  },
+  {
+   "id": "p330",
+   "stratum": "one-operator-score-high",
+   "a": "viator:318345P12:TG1",
+   "b": "viator:318345P22:TG2"
+  },
+  {
+   "id": "p331",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:389352P43:TG1",
+   "b": "viator:214168P27:TG1"
+  },
+  {
+   "id": "p332",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:26330P38:TG1",
+   "b": "viator:26330P59:TG3"
+  },
+  {
+   "id": "p333",
+   "stratum": "options-of-one-listing",
+   "a": "viator:5553834P5:TG2",
+   "b": "viator:5553834P5:TG6"
+  },
+  {
+   "id": "p334",
+   "stratum": "one-operator-score-high",
+   "a": "viator:68761P13:TG1",
+   "b": "viator:68761P11:TG2"
+  },
+  {
+   "id": "p335",
+   "stratum": "one-operator-score-high",
+   "a": "viator:111799P5:TG1",
+   "b": "viator:111799P6:TG1"
+  },
+  {
+   "id": "p336",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:2168P164:TG6",
+   "b": "viator:5576743P27:TG3"
+  },
+  {
+   "id": "p337",
+   "stratum": "options-of-one-listing",
+   "a": "viator:130350P10:TG2",
+   "b": "viator:130350P10:TG1"
+  },
+  {
+   "id": "p338",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:130350P9:TG8",
+   "b": "viator:115140P48:TG2"
+  },
+  {
+   "id": "p339",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:461245P314:TG2",
+   "b": "viator:461245P65:TG1"
+  },
+  {
+   "id": "p340",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:344918P14:TG3",
+   "b": "viator:190500P10:TG1"
+  },
+  {
+   "id": "p341",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:389352P117:TG5",
+   "b": "viator:389352P162:TG2"
+  },
+  {
+   "id": "p342",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:466822P20:TG2",
+   "b": "viator:207562P3:TG2"
+  },
+  {
+   "id": "p343",
+   "stratum": "one-operator-score-low",
+   "a": "viator:26330P35:TG1",
+   "b": "viator:26330P73:TG5"
+  },
+  {
+   "id": "p344",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:242747P27:TG1",
+   "b": "viator:5614776P7:TG2"
+  },
+  {
+   "id": "p345",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:5605478P5:TG7",
+   "b": "viator:207562P3:TG7"
+  },
+  {
+   "id": "p346",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:5497382P20:TG1",
+   "b": "viator:105350P29:TG2"
+  },
+  {
+   "id": "p347",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:179599P7:TG1",
+   "b": "viator:179599P1:TG3"
+  },
+  {
+   "id": "p348",
+   "stratum": "one-operator-score-high",
+   "a": "viator:9539P5:TG1",
+   "b": "viator:9539P7:TG3"
+  },
+  {
+   "id": "p349",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:359146P4:TG2",
+   "b": "viator:2168P159:TG11"
+  },
+  {
+   "id": "p350",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:231006P22:TG1",
+   "b": "viator:231006P19:TG5"
+  },
+  {
+   "id": "p351",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:432670P3:TG1",
+   "b": "viator:5559828P2:TG6"
+  },
+  {
+   "id": "p352",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:294600P4:TG1",
+   "b": "viator:434385P22:TG4"
+  },
+  {
+   "id": "p353",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:5613099P6:TG7",
+   "b": "viator:5623646P8:TG3"
+  },
+  {
+   "id": "p354",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:414517P2:TG1",
+   "b": "viator:105350P78:TG1"
+  },
+  {
+   "id": "p355",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:115140P47:TG8",
+   "b": "viator:115140P33:TG4"
+  },
+  {
+   "id": "p356",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:318345P22:TG2",
+   "b": "viator:318345P17:TG14"
+  },
+  {
+   "id": "p357",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:214168P24:TG2",
+   "b": "viator:406524P1:TG1"
+  },
+  {
+   "id": "p358",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:487172P1:TG9",
+   "b": "viator:384265P4:TG1"
+  },
+  {
+   "id": "p359",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:26330P77:TG2",
+   "b": "viator:26330P40:TG1"
+  },
+  {
+   "id": "p360",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:5554714P2:TG1",
+   "b": "viator:102252P289:TG1"
+  },
+  {
+   "id": "p361",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:426097P13:TG1",
+   "b": "viator:426097P1:TG1"
+  },
+  {
+   "id": "p362",
+   "stratum": "options-of-one-listing",
+   "a": "viator:5605478P5:TG1",
+   "b": "viator:5605478P5:TG2"
+  },
+  {
+   "id": "p363",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:301468P5:TG1",
+   "b": "viator:370100P15:TG3"
+  },
+  {
+   "id": "p364",
+   "stratum": "same-attraction-different-type",
+   "a": "viator:311930P14:TG3",
+   "b": "viator:29206P28:DEFAULT"
+  },
+  {
+   "id": "p365",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:30306P140:TG2",
+   "b": "viator:370186P4:TG2"
+  },
+  {
+   "id": "p366",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:321067P10:TG1",
+   "b": "viator:5579049P9:TG2"
+  },
+  {
+   "id": "p367",
+   "stratum": "one-operator-score-low",
+   "a": "viator:30306P381:TG3",
+   "b": "viator:30306P382:TG1"
+  },
+  {
+   "id": "p368",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:414517P3:TG3",
+   "b": "viator:5576743P15:TG1"
+  },
+  {
+   "id": "p369",
+   "stratum": "one-operator-score-high",
+   "a": "viator:9539P5:TG3",
+   "b": "viator:9539P7:TG2"
+  },
+  {
+   "id": "p370",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:214168P14:TG1",
+   "b": "viator:449547P1:TG1"
+  },
+  {
+   "id": "p371",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:457042P5:TG1",
+   "b": "viator:34459P40:TG8"
+  },
+  {
+   "id": "p372",
+   "stratum": "options-of-one-listing",
+   "a": "viator:5530522P19:TG3",
+   "b": "viator:5530522P19:TG1"
+  },
+  {
+   "id": "p373",
+   "stratum": "options-of-one-listing",
+   "a": "viator:60812P1:TG1",
+   "b": "viator:60812P1:TG5"
+  },
+  {
+   "id": "p374",
+   "stratum": "one-operator-score-mid-high",
+   "a": "viator:252833P41:TG1",
+   "b": "viator:252833P47:TG1"
+  },
+  {
+   "id": "p375",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:340534P14:TG2",
+   "b": "viator:217967P3:TG1"
+  },
+  {
+   "id": "p376",
+   "stratum": "options-of-one-listing",
+   "a": "viator:5553834P5:TG7",
+   "b": "viator:5553834P5:TG4"
+  },
+  {
+   "id": "p377",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:414517P3:TG1",
+   "b": "viator:370186P4:TG2"
+  },
+  {
+   "id": "p378",
+   "stratum": "one-operator-score-high",
+   "a": "viator:318345P12:TG1",
+   "b": "viator:318345P22:TG1"
+  },
+  {
+   "id": "p379",
+   "stratum": "one-operator-score-high",
+   "a": "viator:168050P7:TG1",
+   "b": "viator:168050P6:TG1"
+  },
+  {
+   "id": "p380",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:468396P3:TG1",
+   "b": "viator:389352P43:TG2"
+  },
+  {
+   "id": "p381",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:199550P1:TG5",
+   "b": "viator:91858P1:DEFAULT"
+  },
+  {
+   "id": "p382",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:30306P72:TG1",
+   "b": "viator:2168P146:TG4"
+  },
+  {
+   "id": "p383",
+   "stratum": "one-operator-score-mid-low",
+   "a": "viator:26330P40:TG3",
+   "b": "viator:26330P55:TG1"
+  },
+  {
+   "id": "p384",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:346499P3:TG1",
+   "b": "viator:5562049P1:TG4"
+  },
+  {
+   "id": "p385",
+   "stratum": "one-operator-score-high",
+   "a": "viator:389352P165:TG1",
+   "b": "viator:389352P72:TG2"
+  },
+  {
+   "id": "p386",
+   "stratum": "options-of-one-listing",
+   "a": "viator:9497P5:TG8",
+   "b": "viator:9497P5:TG12"
+  },
+  {
+   "id": "p387",
+   "stratum": "one-operator-score-high",
+   "a": "viator:179599P3:TG4",
+   "b": "viator:179599P7:TG3"
+  },
+  {
+   "id": "p388",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:467467P5:TG4",
+   "b": "viator:433996P40:TG1"
+  },
+  {
+   "id": "p389",
+   "stratum": "one-operator-score-low",
+   "a": "viator:60812P10:TG4",
+   "b": "viator:377730P5:TG2"
+  },
+  {
+   "id": "p390",
+   "stratum": "two-operators-near-identical",
+   "a": "viator:160362P39:TG1",
+   "b": "viator:214168P28:TG1"
+  },
+  {
+   "id": "p391",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:423133P120:TG3",
+   "b": "viator:5613099P13:TG2"
+  },
+  {
+   "id": "p392",
+   "stratum": "one-operator-score-high",
+   "a": "viator:108266P5:DEFAULT",
+   "b": "viator:108266P2:DEFAULT"
+  },
+  {
+   "id": "p393",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:9443P145:TG3",
+   "b": "viator:5559828P24:TG1"
+  },
+  {
+   "id": "p394",
+   "stratum": "options-of-one-listing",
+   "a": "viator:5562706P5:TG2",
+   "b": "viator:5562706P5:TG1"
+  },
+  {
+   "id": "p395",
+   "stratum": "one-operator-score-low",
+   "a": "viator:400457P3:TG2",
+   "b": "viator:318345P1:TG5"
+  },
+  {
+   "id": "p396",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:323761P9:TG1",
+   "b": "viator:409224P44:TG2"
+  },
+  {
+   "id": "p397",
+   "stratum": "ticket-one-axis-apart",
+   "a": "viator:429329P1:TG1",
+   "b": "viator:2168P102:TG7"
+  },
+  {
+   "id": "p398",
+   "stratum": "one-operator-score-low",
+   "a": "viator:34459P15:TG9",
+   "b": "viator:34459P76:TG2"
+  },
+  {
+   "id": "p399",
+   "stratum": "two-operators-similar-title",
+   "a": "viator:65258P1:TG1",
+   "b": "viator:5622311P1:TG1"
+  },
+  {
+   "id": "p400",
+   "stratum": "ticket-same-fingerprint",
+   "a": "viator:30306P360:TG3",
+   "b": "viator:5649269P21:TG2"
+  }
+ ]
+}

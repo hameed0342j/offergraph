@@ -29,3 +29,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# raw supplier data pulled by scripts/ingest (supplier content, not committed)
+data/raw

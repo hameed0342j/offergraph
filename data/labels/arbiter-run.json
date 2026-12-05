@@ -1,0 +1,50 @@
+{
+ "at": "2026-12-05T03:58:48.501Z",
+ "offers": 5578,
+ "listings": 3333,
+ "products": 2585,
+ "variants": 3933,
+ "stages": {
+  "veto": 399853,
+  "auto-same": 3599,
+  "auto-different": 26857,
+  "llm": 1049,
+  "review": 734
+ },
+ "block": {
+  "records": 5578,
+  "naivePairs": 15554253,
+  "blocks": {
+   "R1": 18,
+   "R2": 642,
+   "R3": 1119
+  },
+  "largestBlock": 564,
+  "candidatePairs": 432092,
+  "keyResolvedPairs": 65698,
+  "byRule": {
+   "R1": 0,
+   "R2": 31505,
+   "R3": 400587
+  },
+  "splitBlocks": 0,
+  "ms": 219.97519999979932
+ },
+ "llm": {
+  "model": "gemini-3.5-flash-lite",
+  "calls": 24,
+  "pairs": 1049,
+  "inputTokens": 121352,
+  "outputTokens": 18844,
+  "cached": 587,
+  "ms": 76301.367
+ },
+ "ms": {
+  "extract": 156.82429999999977,
+  "block": 219.97519999979932,
+  "score": 286.9868000002007,
+  "llm": 76302.1741,
+  "group": 16.438200000004144,
+  "total": 76982.6927
+ }
+}
