@@ -49,7 +49,7 @@ interface CostJson {
 }
 interface MatchJson {
   status: string
-  labels: { pairs: number; answered: number; gold: number; labellers: string[]; agreement: { threeClass: number | null; sameProduct: number | null } }
+  labels: { pairs: number; answered: number; gold: number; labellers: string[]; agreement: { threeClass: number | null; sameProduct: number | null; units?: number } }
   evaluatedOn?: string
   systems?: { id: string; name: string; m: { n: number; product: { precision: number | null; recall: number | null; f1: number | null; falseMergeRate: number | null }; variant: { f1: number | null } } }[]
 }
@@ -241,12 +241,12 @@ export function RealBench() {
               </table>
               </div>
               <p className="rb-note">
-                {n(match.labels.gold)} gold pairs from {match.labels.labellers.length} labellers; agreement κ = {match.labels.agreement.threeClass?.toFixed(2) ?? '—'}. Evaluated on {match.evaluatedOn}. Product-level metrics; false merges = share of merged pairs that are different products.
+                {n(match.labels.gold)} gold pairs from {match.labels.labellers.length} labellers; agreement (Krippendorff’s α, {n(match.labels.agreement.units ?? 0)} pairs labelled by two or more) = {match.labels.agreement.threeClass?.toFixed(2) ?? '—'}; same-product α = {match.labels.agreement.sameProduct?.toFixed(2) ?? '—'}. Evaluated on {match.evaluatedOn}. Product-level metrics; false merges = share of merged pairs that are different products.
               </p>
             </>
           ) : (
             <p className="rb-note">
-              {match ? `${n(match.labels.pairs)} real Dubai pairs, stratified across every score band and the hard cases (resellers, look-alike tours, 124/125 vs 148), are being labelled by two people with a 50-pair overlap for agreement. ${n(match.labels.answered)} answered so far.` : 'Loading…'} Precision, recall and false-merge rate for rules, LLM-on-every-pair and the cascade appear here once labelling is done. No machine labels are shown as human ones.
+              {match ? `${n(match.labels.pairs)} real Dubai pairs, stratified across every score band and the hard cases (resellers, look-alike tours, 124/125 vs 148), are being labelled by up to four people: all start with the same 50 pairs for agreement, A and B split the rest, C and D give second opinions. ${n(match.labels.answered)} answered so far.` : 'Loading…'} Precision, recall and false-merge rate for rules, LLM-on-every-pair and the cascade appear here once labelling is done. No machine labels are shown as human ones.
             </p>
           )}
         </Panel>

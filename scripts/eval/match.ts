@@ -1,7 +1,11 @@
 // Evaluate sightseeing matching against human labels on real Dubai offer pairs.
-//   1. pull answers from Redis -> data/labels/labels-v1.json (slot ids A1/B1, never names)
-//   2. gold = labellers' agreed answer (disputed and "can't tell" pairs are excluded and counted)
-//   3. agreement between labellers on the shared pairs (Cohen's kappa)
+//   1. pull answers from Redis -> data/labels/labels-v1.json (slot ids A1, B1, C1, D1; never names)
+//   2. gold = the majority answer of everyone who labelled a pair ("can't tell" and "other" don't vote;
+//      ties are disputed). Pairs labelled by one person count with that person's answer, so partial work
+//      from any slot is used. Disputed, "other" and all-"can't tell" pairs go to data/labels/review-v1.json
+//      for the team to settle together.
+//   3. agreement: Krippendorff's alpha across all labellers (handles 2-4 people and missing answers),
+//      plus Cohen's kappa for every pair of labellers with at least 10 pairs in common
 //   4. fit the product-score weights on half the pairs; report every system on the other half
 //   5. systems: rules only, LLM on every pair, cascade (rules + LLM on the uncertain band)
 // Writes public/bench/match.json. Usage: npx tsx scripts/eval/match.ts [--offline] [--no-llm]
@@ -21,7 +25,8 @@ loadEnv()
 const OFFLINE = process.argv.includes('--offline')
 const NO_LLM = process.argv.includes('--no-llm')
 const LABEL_DIR = join(APP_DIR, 'data', 'labels')
-type Answer = PairLabel | 'cant-tell'
+const MIN_GOLD = 150
+type Answer = PairLabel | 'cant-tell' | 'other'
 interface PairRef {
   id: string
   stratum: string
@@ -33,6 +38,7 @@ interface LabelRow {
   labeller: string
   label: Answer
   ms: number | null
+  note?: string
 }
 
 const set = JSON.parse(readFileSync(join(LABEL_DIR, 'pairs-v1.json'), 'utf8')) as { overlap: number; pairs: PairRef[] }
@@ -49,49 +55,91 @@ async function pullLabels(): Promise<LabelRow[]> {
   const perSlot: Record<string, number> = {}
   for (const name of names) {
     const h = (await db.hgetall<Record<string, unknown>>(`og:label:v1:ans:${name}`)) ?? {}
-    const entries = Object.entries(h).map(([pair, v]) => [pair, typeof v === 'string' ? JSON.parse(v) : v] as [string, { label: Answer; slot: string; ms: number | null }])
+    const entries = Object.entries(h).map(([pair, v]) => [pair, typeof v === 'string' ? JSON.parse(v) : v] as [string, { label: Answer; slot: string; ms: number | null; note?: string }])
     if (!entries.length) continue
-    const slot = entries[0][1].slot === 'B' ? 'B' : 'A'
+    // the slot most of this person's answers were given under
+    const count: Record<string, number> = {}
+    for (const [, v] of entries) count[v.slot] = (count[v.slot] ?? 0) + 1
+    const slot = Object.entries(count).sort((x, y) => y[1] - x[1])[0][0]
     const id = `${slot}${(perSlot[slot] = (perSlot[slot] ?? 0) + 1)}`
-    for (const [pair, v] of entries) rows.push({ pair, labeller: id, label: v.label, ms: v.ms })
+    for (const [pair, v] of entries) rows.push({ pair, labeller: id, label: v.label, ms: v.ms, ...(v.note ? { note: v.note } : {}) })
   }
   if (rows.length) writeFileSync(file, JSON.stringify({ version: 'v1', pulledAt: new Date().toISOString(), labels: rows.sort((x, y) => x.pair.localeCompare(y.pair) || x.labeller.localeCompare(y.labeller)) }, null, 1))
   return rows
 }
 
 // ---- 2. gold labels and 3. agreement
+const decides = (l: Answer): l is PairLabel => l !== 'cant-tell' && l !== 'other'
+
 function goldOf(rows: LabelRow[]) {
   const by = new Map<string, LabelRow[]>()
   for (const r of rows) by.set(r.pair, [...(by.get(r.pair) ?? []), r])
   const gold = new Map<string, PairLabel>()
+  const review: { pair: string; stratum: string | null; why: string; votes: Record<string, Answer>; notes: Record<string, string> }[] = []
   let disputed = 0
   let cantTell = 0
+  let multi = 0
   for (const [pair, rs] of by) {
-    const decided = rs.filter((r) => r.label !== 'cant-tell')
+    if (new Set(rs.map((r) => r.labeller)).size > 1) multi++
+    const decided = rs.filter((r) => decides(r.label))
+    const tally: Record<string, number> = {}
+    for (const r of decided) tally[r.label] = (tally[r.label] ?? 0) + 1
+    const [top, votes] = Object.entries(tally).sort((x, y) => y[1] - x[1])[0] ?? [null, 0]
+    let why: string | null = null
     if (!decided.length) {
       cantTell++
-      continue
-    }
-    const labels = new Set(decided.map((r) => r.label))
-    if (labels.size > 1) {
+      why = rs.some((r) => r.label === 'other') ? 'other' : 'cant-tell'
+    } else if (votes * 2 <= decided.length) {
       disputed++
-      continue
+      why = 'disputed'
+    } else {
+      gold.set(pair, top as PairLabel)
+      if (decided.length < rs.length && rs.some((r) => r.label === 'other')) why = 'other'
+      else if (Object.keys(tally).length > 1) why = 'majority'
     }
-    gold.set(pair, decided[0].label as PairLabel)
+    if (why)
+      review.push({
+        pair,
+        stratum: set.pairs.find((p) => p.id === pair)?.stratum ?? null,
+        why,
+        votes: Object.fromEntries(rs.map((r) => [r.labeller, r.label])),
+        notes: Object.fromEntries(rs.filter((r) => r.note).map((r) => [r.labeller, r.note!])),
+      })
   }
-  return { gold, disputed, cantTell, answered: by.size }
+  return { gold, disputed, cantTell, multi, answered: by.size, review }
 }
 
-function kappa(rows: LabelRow[], collapse: (l: Answer) => string) {
+/** Cohen's kappa between two labellers on the pairs both decided */
+function kappa(rows: LabelRow[], x: string, y: string, collapse: (l: PairLabel) => string) {
   const a = new Map<string, string>()
   const b = new Map<string, string>()
-  for (const r of rows) (r.labeller.startsWith('A') ? a : b).set(r.pair, collapse(r.label))
+  for (const r of rows) if (decides(r.label)) (r.labeller === x ? a : r.labeller === y ? b : new Map()).set(r.pair, collapse(r.label))
   const both = [...a.keys()].filter((k) => b.has(k))
   if (both.length < 10) return null
   const cats = [...new Set([...both.map((k) => a.get(k)!), ...both.map((k) => b.get(k)!)])]
   const po = both.filter((k) => a.get(k) === b.get(k)).length / both.length
   const pe = cats.reduce((s, c) => s + (both.filter((k) => a.get(k) === c).length / both.length) * (both.filter((k) => b.get(k) === c).length / both.length), 0)
   return { n: both.length, agreement: po, kappa: pe === 1 ? 1 : (po - pe) / (1 - pe) }
+}
+
+/** Krippendorff's alpha, nominal: any number of labellers, missing answers allowed; units need 2+ values */
+function alpha(rows: LabelRow[], collapse: (l: PairLabel) => string): { units: number; alpha: number } | null {
+  const by = new Map<string, string[]>()
+  for (const r of rows) if (decides(r.label)) by.set(r.pair, [...(by.get(r.pair) ?? []), collapse(r.label)])
+  const units = [...by.values()].filter((v) => v.length >= 2)
+  if (units.length < 10) return null
+  const o = new Map<string, number>() // coincidence matrix, keyed "c|k"
+  for (const v of units)
+    for (let i = 0; i < v.length; i++)
+      for (let j = 0; j < v.length; j++) if (i !== j) o.set(`${v[i]}|${v[j]}`, (o.get(`${v[i]}|${v[j]}`) ?? 0) + 1 / (v.length - 1))
+  const nc = new Map<string, number>()
+  for (const [key, val] of o) nc.set(key.split('|')[0], (nc.get(key.split('|')[0]) ?? 0) + val)
+  const n = [...nc.values()].reduce((s, x) => s + x, 0)
+  const observed = [...o].filter(([key]) => key.split('|')[0] !== key.split('|')[1]).reduce((s, [, v]) => s + v, 0)
+  const cats = [...nc.keys()]
+  let expected = 0
+  for (const c of cats) for (const k of cats) if (c !== k) expected += (nc.get(c)! * nc.get(k)!) / (n - 1)
+  return { units: units.length, alpha: expected === 0 ? 1 : 1 - observed / expected }
 }
 
 // ---- metrics
@@ -154,14 +202,15 @@ const hashHalf = (id: string) => {
 
 // ---- run
 const rows = await pullLabels()
-const { gold, disputed, cantTell, answered } = goldOf(rows)
+const { gold, disputed, cantTell, multi, answered, review } = goldOf(rows)
+writeFileSync(join(LABEL_DIR, 'review-v1.json'), JSON.stringify({ version: 'v1', generatedAt: new Date().toISOString(), note: 'pairs for the team to settle together: disputed (no majority), other (has a comment), cant-tell (nobody could decide), majority (decided, but someone disagreed)', pairs: review.sort((x, y) => x.why.localeCompare(y.why) || x.pair.localeCompare(y.pair)) }, null, 1))
 const parsed = loadOffers().map(parseOffer)
 const byId = new Map(parsed.map((p) => [p.offer.id, p]))
 const usable = set.pairs.filter((p) => byId.has(p.a) && byId.has(p.b))
 const pairById = new Map(usable.map((p) => [p.id, p]))
 const train = usable.filter((p) => hashHalf(p.id) === 'train').map((p) => p.id)
 const test = usable.filter((p) => hashHalf(p.id) === 'test').map((p) => p.id)
-console.log(`labels: ${rows.length} answers on ${answered} pairs from ${new Set(rows.map((r) => r.labeller)).size} labellers; gold ${gold.size}, disputed ${disputed}, can't tell ${cantTell}`)
+console.log(`labels: ${rows.length} answers on ${answered} pairs (${multi} by 2+ people) from ${new Set(rows.map((r) => r.labeller)).size} labellers; gold ${gold.size}, disputed ${disputed}, can't tell / other ${cantTell}; ${review.length} pairs in review-v1.json`)
 
 const arbiter: Arbiter | null = NO_LLM ? null : makeArbiter({ model: GEMINI_MODEL, call: callGemini, cache: diskCache(), batchSize: 20, concurrency: 3 })
 
@@ -230,7 +279,8 @@ for (const s of [...new Set(usable.map((p) => p.stratum))]) {
 const ms = rows.map((r) => r.ms).filter((x): x is number => typeof x === 'number' && x > 0 && x < 600_000).sort((a, b) => a - b)
 const out = {
   generatedAt: new Date().toISOString(),
-  status: gold.size ? 'ok' : 'awaiting-labels',
+  // metrics on a handful of pairs would mislead: publish them once enough pairs are settled
+  status: gold.size >= MIN_GOLD ? 'ok' : 'awaiting-labels',
   corpus: {
     source: 'Viator Partner API, destination Dubai (828)',
     offers: parsed.length,
@@ -242,15 +292,26 @@ const out = {
     usable: usable.length,
     answered,
     answers: rows.length,
-    labellers: [...new Set(rows.map((r) => r.labeller))],
+    labellers: [...new Set(rows.map((r) => r.labeller))].sort(),
     gold: gold.size,
     disputed,
     cantTell,
+    labelledByTwoOrMore: multi,
+    forTeamReview: review.filter((r) => r.why !== 'majority').length,
     medianSecondsPerPair: ms.length ? Math.round(ms[Math.floor(ms.length / 2)] / 100) / 10 : null,
-    agreement: {
-      threeClass: kappa(rows.filter((r) => r.label !== 'cant-tell'), (l) => l),
-      sameProduct: kappa(rows.filter((r) => r.label !== 'cant-tell'), (l) => (l === 'different' ? 'different' : 'same')),
-    },
+    agreement: (() => {
+      const three = alpha(rows, (l) => l)
+      const two = alpha(rows, (l) => (l === 'different' ? 'different' : 'same'))
+      const ids = [...new Set(rows.map((r) => r.labeller))].sort()
+      const pairwise = ids.flatMap((x, i) =>
+        ids.slice(i + 1).flatMap((y) => {
+          const k3 = kappa(rows, x, y, (l) => l)
+          const k2 = kappa(rows, x, y, (l) => (l === 'different' ? 'different' : 'same'))
+          return k3 ? [{ a: x, b: y, n: k3.n, agreement: k3.agreement, kappa: k3.kappa, sameProductKappa: k2?.kappa ?? null }] : []
+        }),
+      )
+      return { method: "Krippendorff's alpha (nominal), all labellers", threeClass: three?.alpha ?? null, sameProduct: two?.alpha ?? null, units: three?.units ?? 0, pairwise }
+    })(),
   },
   evaluatedOn: fitted ? `held-out half (${evalIds.filter((id) => gold.has(id)).length} gold pairs); weights fitted on the other half (${fitSet.length} pairs)` : `all ${evalIds.filter((id) => gold.has(id)).length} gold pairs, hand-set weights`,
   thresholds: { high: HIGH, low: LOW },
