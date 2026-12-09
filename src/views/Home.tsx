@@ -1,11 +1,18 @@
-// Home: the story in one scroll. Problem -> the hero feature working on one real attraction -> how -> proof.
-// Every number on this page is read from /api/sightseeing (the live catalog) or public/bench/*.json (the
-// benchmark scripts), never typed in by hand.
+// Home: the OfferGraph story told the way a music app presents an album.
+//   hero        = playlist header (cover, verified line, stats, play button)
+//   01 problem  = tracklist: 110 versions of one ticket, then grouped into variants ("discs")
+//   02 how      = "browse all" tiles, one colour per pipeline step
+//   03 proof    = a "Wrapped" story, one measured number per card
+//   04 explore  = shelves of attractions and the rest of the product
+//   player bar  = the cheapest identical offer, always one tap from the comparison
+// Every number is read from /api/sightseeing (the live catalog) or public/bench/*.json (the benchmark
+// scripts), never typed in by hand.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, ArrowUpRight, Check, Layers, Radio } from 'lucide-react'
-import type { CatalogProduct, CatalogVariant } from '../engine/match/catalog'
+import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Play } from 'lucide-react'
+import type { CatalogProduct, CatalogSummary, CatalogVariant } from '../engine/match/catalog'
 import { fetchMeta, fetchPoi, fetchProduct, type CatalogMeta } from '../lib/sightseeing'
-import { DEMO, go } from '../shell/route'
+import { go, type Page } from '../shell/route'
+import '@fontsource-variable/figtree/index.css'
 import './home.css'
 
 const HERO_POI = 'burj-khalifa'
@@ -13,6 +20,7 @@ const fmt = (n: number) => n.toLocaleString('en-US')
 const usd = (n: number | null | undefined) => (n == null ? '—' : `$${n >= 100 ? Math.round(n).toLocaleString('en-US') : n.toFixed(2).replace(/\.00$/, '')}`)
 const pct = (x: number | null | undefined) => (x == null ? '—' : `${Math.round(x * 100)}%`)
 const compact = (n: number) => (n >= 1e9 ? `${+(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n))
+const productHash = (p: { primary: string; id: string }) => `/sightseeing/${p.primary}/${encodeURIComponent(p.id)}`
 
 interface Bench {
   scale?: { results: { records: number; naivePairs: number; candidatePairs: number; ms: { matchTotal: number }; bcubed: { f1: number } }[] }
@@ -22,16 +30,30 @@ interface Bench {
   catalog?: { stages: Record<string, number>; block: { naivePairs: number; candidatePairs: number } }
 }
 
+type Shelf = { poi: CatalogMeta['pois'][number]; top: CatalogSummary | null }
+
 function useData() {
   const [meta, setMeta] = useState<CatalogMeta | null>(null)
   const [product, setProduct] = useState<CatalogProduct | null>(null)
+  const [shelf, setShelf] = useState<Shelf[]>([])
   const [bench, setBench] = useState<Bench>({})
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     let live = true
     fetchMeta()
-      .then((m) => live && setMeta(m))
-      .catch((e) => live && setError(String(e.message ?? e)))
+      .then((m) => {
+        if (!live) return
+        setMeta(m)
+        // the shelf: attractions where several sellers sell an identical variant, with their top product's cover
+        const pois = m.pois.filter((p) => p.multiSupplierVariants > 0).sort((a, b) => b.multiSupplierVariants - a.multiSupplierVariants).slice(0, 8)
+        setShelf(pois.map((poi) => ({ poi, top: null })))
+        pois.forEach((poi, i) =>
+          fetchPoi(poi.id)
+            .then((r) => live && setShelf((s) => s.map((x, k) => (k === i ? { ...x, top: r.products[0] ?? null } : x))))
+            .catch(() => undefined),
+        )
+      })
+      .catch((e) => live && setError(String(e?.message ?? e)))
     fetchPoi(HERO_POI)
       .then((r) => (r.products[0] ? fetchProduct(r.products[0].id) : null))
       .then((p) => live && setProduct(p))
@@ -47,7 +69,7 @@ function useData() {
       live = false
     }
   }, [])
-  return { meta, product, bench, error }
+  return { meta, product, shelf, bench, error }
 }
 
 /** Adds .in to .og-reveal children when they scroll into view. */
@@ -63,7 +85,7 @@ function useReveal(root: React.RefObject<HTMLElement | null>, deps: unknown[]) {
             io.unobserve(e.target)
           }
         }),
-      { root: el, threshold: 0.18 },
+      { root: el, threshold: 0.15 },
     )
     el.querySelectorAll('.og-reveal:not(.in)').forEach((n) => io.observe(n))
     return () => io.disconnect()
@@ -71,409 +93,507 @@ function useReveal(root: React.RefObject<HTMLElement | null>, deps: unknown[]) {
   }, deps)
 }
 
-/** The variant sold by the most sellers: the clearest like-for-like example. */
+/** The variant sold by the most sellers: the clearest like-for-like example (same rule as the catalog's first row). */
 function bestVariant(p: CatalogProduct | null): CatalogVariant | null {
   if (!p) return null
-  return [...p.variants].sort((a, b) => b.suppliers - a.suppliers || b.offers.length - a.offers.length)[0] ?? null
+  return [...p.variants].sort((a, b) => b.suppliers - a.suppliers || b.offers.length - a.offers.length || (a.min ?? 1e9) - (b.min ?? 1e9))[0] ?? null
 }
 
 export function HomeView() {
-  const { meta, product, bench } = useData()
+  const { meta, product, shelf, bench, error } = useData()
   const page = useRef<HTMLDivElement>(null)
-  useReveal(page, [meta, product, bench])
+  useReveal(page, [meta, product, bench, shelf.length])
   const v = useMemo(() => bestVariant(product), [product])
-  const poi = meta?.pois.find((p) => p.id === HERO_POI)
 
   return (
     <div className="og-page home" ref={page}>
-      <Hero meta={meta} product={product} v={v} />
-      <Problem poi={poi} product={product} />
-      <How bench={bench} meta={meta} />
-      <Proof bench={bench} meta={meta} />
-      <Explore meta={meta} />
+      <Hero meta={meta} error={error} />
+      <Tracklist product={product} poi={meta?.pois.find((p) => p.id === HERO_POI)} />
+      <Browse bench={bench} meta={meta} />
+      <Wrapped bench={bench} meta={meta} />
+      <Shelves shelf={shelf} meta={meta} />
       <Footer meta={meta} />
+      <Player product={product} v={v} />
     </div>
   )
 }
 
-/* ------------------------------------------------------------------ hero (ref 01 + ref 03) */
+/* ------------------------------------------------------------------ hero: playlist header */
 
-function Hero({ meta, product, v }: { meta: CatalogMeta | null; product: CatalogProduct | null; v: CatalogVariant | null }) {
+function Hero({ meta, error }: { meta: CatalogMeta | null; error: string | null }) {
+  const lf = meta?.likeForLike
   return (
-    <header className="h-hero">
-      <div className="h-acid og-grain" aria-hidden>
-        <i className="b1" />
-        <i className="b2" />
-        <i className="b3" />
-      </div>
-      <div className="h-stage og-glass">
-        <div className="h-copy">
-          <span className="og-micro h-kicker">
-            <span className="dot" /> VoyageHack 4.0 · TBO · Multi-supplier optimisation
+    <header className="sp-hero og-grain">
+      <div className="sp-hero-in og-wrap">
+        <div className="sp-cover" aria-hidden>
+          <span className="sp-cover-k">OfferGraph · Dubai</span>
+          <span className="sp-cover-big">
+            <s>110</s>
+            <b>1</b>
           </span>
-          <h1 className="og-display h-title" aria-label="Every seller. One product. Honest prices.">
-            <span className="og-rise">
-              <span style={{ ['--d' as string]: '80ms' }}>Every seller.</span>
+          <span className="sp-cover-f">listings → product</span>
+        </div>
+        <div className="sp-hero-copy">
+          <span className="sp-kind">Multi-supplier catalog · VoyageHack 4.0 · TBO</span>
+          <h1 className="sp-h1">
+            <span className="sp-line" style={{ ['--d' as string]: '60ms' }}>
+              Every seller.
             </span>
-            <span className="og-rise">
-              <span style={{ ['--d' as string]: '180ms' }}>One product.</span>
+            <span className="sp-line" style={{ ['--d' as string]: '160ms' }}>
+              One product.
             </span>
-            <span className="og-rise">
-              <span className="acid" style={{ ['--d' as string]: '280ms' }}>
-                Honest prices.
-              </span>
+            <span className="sp-line lime" style={{ ['--d' as string]: '260ms' }}>
+              Honest prices.
             </span>
           </h1>
-          <p className="og-lede h-lede">
+          <p className="sp-desc">
             TBO gets the same Burj Khalifa ticket from dozens of suppliers, under different names, prices and inclusions. OfferGraph groups every listing into one product, splits it by what is really included, and compares prices only between identical offers.
           </p>
-          <div className="h-ctas">
-            <button className="og-btn primary" onClick={() => go('sightseeing')}>
-              Open the Dubai catalog <ArrowRight />
-            </button>
-            <button className="og-btn secondary" onClick={() => go('benchmark')}>
-              See the proof
-            </button>
-          </div>
-          <dl className="h-counts">
-            <Count n={meta?.listings} label="Viator listings" />
-            <Count n={meta?.operators} label="sellers" />
-            <Count n={meta?.products} label="products" accent />
-            <Count n={meta?.variants} label="variants" />
-          </dl>
+          <p className="sp-meta">
+            <BadgeCheck className="sp-verified" />
+            <b>Real Viator data</b>
+            {meta ? (
+              <>
+                <span>{fmt(meta.listings)} listings</span>
+                <span>{fmt(meta.operators)} sellers</span>
+                <span>{fmt(meta.products)} products</span>
+                <span>{fmt(meta.variants)} variants</span>
+                {lf && <span className="hot">{pct(lf.medianSavingCheapestVsMedianOffer)} median saving</span>}
+              </>
+            ) : (
+              <span>{error ? `Catalog unavailable: ${error}` : 'Loading the catalog…'}</span>
+            )}
+          </p>
         </div>
-        <DecisionCard product={product} v={v} />
       </div>
-      {meta && (
-        <div className="og-rail h-rail" aria-hidden>
-          <span>
-            Dubai · Destination <b>828</b>
-          </span>
-          <span>
-            <b>{fmt(meta.offers)}</b> priced options
-          </span>
-          <span>
-            Built <b>{new Date(meta.builtAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</b>
-          </span>
-        </div>
-      )}
+      <div className="sp-actions og-wrap">
+        <button className="sp-play" onClick={() => go('sightseeing')} aria-label="Open the Dubai catalog">
+          <Play />
+        </button>
+        <span className="sp-play-label">Open the Dubai catalog</span>
+        <button className="sp-pill" onClick={() => go('benchmark')}>
+          See the proof
+        </button>
+        <button className="sp-pill ghost" onClick={() => go('live')}>
+          Live India
+        </button>
+      </div>
     </header>
   )
 }
 
-function Count({ n, label, accent }: { n: number | undefined; label: string; accent?: boolean }) {
+/* ------------------------------------------------------------------ section header (shelf title) */
+
+function Head({ k, title, sub, action }: { k: string; title: string; sub?: string; action?: ReactNode }) {
   return (
-    <div className={accent ? 'accent' : ''}>
-      <dt className="og-num">{n === undefined ? '—' : fmt(n)}</dt>
-      <dd>{label}</dd>
+    <div className="sp-head og-reveal">
+      <div>
+        <span className="sp-k">{k}</span>
+        <h2 className="sp-h2">{title}</h2>
+        {sub && <p className="sp-sub">{sub}</p>}
+      </div>
+      {action}
     </div>
   )
 }
 
-/** Floating paper card (ref 03): the cheapest identical offer of the most-sold variant, from the live catalog. */
-function DecisionCard({ product, v }: { product: CatalogProduct | null; v: CatalogVariant | null }) {
-  const offers = useMemo(() => (v ? [...v.offers].filter((o) => o.price !== null).sort((a, b) => a.price! - b.price!) : []), [v])
-  if (!product || !v || !offers.length) {
-    return (
-      <div className="h-card og-paper is-loading" aria-busy="true">
-        <div className="sk" style={{ height: 180 }} />
-        <div className="sk" style={{ height: 22, width: '70%' }} />
-        <div className="sk" style={{ height: 14, width: '50%' }} />
-        <div className="sk" style={{ height: 44 }} />
-      </div>
-    )
-  }
-  const best = offers[0]
-  const top = offers[offers.length - 1]
-  const sellers = new Set(v.offers.map((o) => o.operator)).size
-  const open = () => {
-    window.location.hash = `/sightseeing/${product.primary}/${encodeURIComponent(product.id)}`
-  }
+/* ------------------------------------------------------------------ 01 problem: tracklist */
+
+function Eq() {
   return (
-    <article className="h-card og-paper">
-      <div className="h-card-img">
-        {product.image && <img src={product.image} alt="" />}
-        <span className="h-card-chip">
-          <Layers /> {product.listings} listings → 1 product
-        </span>
-      </div>
-      <div className="h-card-body">
-        <span className="h-card-k">Cheapest identical offer</span>
-        <h2>{product.name}</h2>
-        <p className="h-card-v">{v.name}</p>
-        <div className="h-card-price">
-          <b className="og-num">{usd(best.price)}</b>
-          <span>
-            {best.operator}
-            <em>{best.cancellation}</em>
-          </span>
-        </div>
-        <div className="h-card-spread">
-          <span>
-            {sellers} sellers, same variant: {usd(best.price)} to {usd(top.price)}
-          </span>
-          <span className="bar">
-            <i style={{ width: `${Math.min(100, (best.price! / top.price!) * 100)}%` }} />
-          </span>
-        </div>
-        <button className="og-btn on-paper primary" onClick={open}>
-          Compare all {offers.length} offers <ArrowRight />
-        </button>
-      </div>
-    </article>
+    <span className="sp-eq" aria-hidden>
+      <i />
+      <i />
+      <i />
+    </span>
   )
 }
 
-/* ------------------------------------------------------------------ 01 problem: the collapse */
+function Tracklist({ product, poi }: { product: CatalogProduct | null; poi: { listings: number; offers: number } | undefined }) {
+  const [grouped, setGrouped] = useState(false)
 
-function Section({ index, title, aside, children, className = '' }: { index: string; title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
+  // as sellers list them: every option, sorted by price like a marketplace
+  const raw = useMemo(() => {
+    if (!product) return []
+    return product.variants.flatMap((v) => v.offers.map((o) => ({ o, v }))).sort((a, b) => (a.o.price ?? 1e9) - (b.o.price ?? 1e9))
+  }, [product])
+  // grouped: the variants sold by most sellers, each with its offers cheapest first
+  const discs = useMemo(() => {
+    if (!product) return []
+    return [...product.variants]
+      .sort((a, b) => b.suppliers - a.suppliers || b.offers.length - a.offers.length)
+      .slice(0, 3)
+      .map((v) => ({ v, offers: [...v.offers].filter((o) => o.price !== null).sort((a, b) => a.price! - b.price!) }))
+  }, [product])
+  const cheap = raw[0]
+
   return (
-    <section className={`h-sec ${className}`}>
+    <section className="sp-sec">
       <div className="og-wrap">
-        <div className="og-section-head og-reveal">
-          <span className="og-index">{index}</span>
-          <span className="og-micro" style={{ marginLeft: 0, color: 'var(--text)' }}>
-            {title}
-          </span>
-          {aside && <span className="og-micro">{aside}</span>}
+        <Head
+          k="01 · The problem"
+          title={poi ? `${poi.listings} versions of one ticket` : 'One ticket, many versions'}
+          sub="Burj Khalifa At The Top, as suppliers list it. Same attraction, different names, different inclusions."
+          action={
+            <div className="sp-chips" role="tablist" aria-label="View">
+              <button role="tab" aria-selected={!grouped} className={!grouped ? 'on' : ''} onClick={() => setGrouped(false)}>
+                As sellers list them
+              </button>
+              <button role="tab" aria-selected={grouped} className={grouped ? 'on' : ''} onClick={() => setGrouped(true)}>
+                Grouped by OfferGraph
+              </button>
+            </div>
+          }
+        />
+
+        <div className="sp-tracks og-reveal" role="table" aria-label={grouped ? 'Offers grouped into variants' : 'Offers as sellers list them'}>
+          <div className="sp-tr sp-th" role="row">
+            <span>#</span>
+            <span>Title</span>
+            <span>{grouped ? 'Terms' : 'What it really is'}</span>
+            <span className="r">Price</span>
+          </div>
+
+          {!product &&
+            Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="sp-tr sk-row" role="row">
+                <span />
+                <span />
+                <span />
+                <span />
+              </div>
+            ))}
+
+          {product && !grouped && (
+            <>
+              {raw.slice(0, 8).map(({ o, v }, i) => (
+                <div key={o.id} className={`sp-tr ${i === 0 ? 'warn' : ''}`} role="row" style={{ ['--i' as string]: i }}>
+                  <span className="n">{i + 1}</span>
+                  <span className="t">
+                    <b>{o.option && o.option !== o.title ? o.option : o.title}</b>
+                    <em>{o.operator}</em>
+                  </span>
+                  <span className="v">
+                    {i === 0 && <span className="og-tag coral">Not comparable</span>}
+                    {v.name}
+                  </span>
+                  <span className="p r">{usd(o.price)}</span>
+                </div>
+              ))}
+              {cheap && (
+                <p className="sp-callout">
+                  Sorted by price, the "cheapest" is {usd(cheap.o.price)}, but it is <b>{cheap.v.name.toLowerCase()}</b>. The rows under it are different products, so a price ranking says little.{' '}
+                  <button onClick={() => setGrouped(true)}>Group them →</button>
+                </p>
+              )}
+            </>
+          )}
+
+          {product &&
+            grouped &&
+            discs.map(({ v, offers }, d) => (
+              <div key={v.id} className="sp-disc" style={{ ['--i' as string]: d }}>
+                <div className="sp-disc-h">
+                  <span className="sp-disc-n">Variant {d + 1}</span>
+                  <b>{v.name}</b>
+                  <em>
+                    {v.suppliers} sellers · {usd(v.min)} – {usd(v.max)}
+                  </em>
+                </div>
+                {offers.slice(0, 4).map((o, i) => (
+                  <div key={o.id} className={`sp-tr ${i === 0 && offers.length > 1 ? 'best' : ''}`} role="row">
+                    <span className="n">{i === 0 && offers.length > 1 ? <Eq /> : i + 1}</span>
+                    <span className="t">
+                      <b>{o.operator}</b>
+                      <em>{o.option && o.option !== o.title ? o.option : o.title}</em>
+                    </span>
+                    <span className={`v ${o.cancellation.startsWith('Free') ? 'ok' : ''}`}>{o.cancellation}</span>
+                    <span className="p r">
+                      {i === 0 && offers.length > 1 && <span className="og-tag lime">Cheapest identical</span>}
+                      {usd(o.price)}
+                    </span>
+                  </div>
+                ))}
+                {offers.length > 4 && <div className="sp-more">+ {offers.length - 4} more sellers of this exact variant</div>}
+              </div>
+            ))}
+          {product && grouped && (
+            <button className="sp-all" onClick={() => (window.location.hash = productHash(product))}>
+              See all {product.variants.length} variants and {poi?.offers ?? ''} offers in the catalog <ArrowRight />
+            </button>
+          )}
         </div>
-        {children}
       </div>
     </section>
   )
 }
 
-function Problem({ poi, product }: { poi: { listings: number; offers: number; variants: number } | undefined; product: CatalogProduct | null }) {
-  const [grouped, setGrouped] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-  // group once the field is half visible; the reader can toggle it back
-  useEffect(() => {
-    const el = box.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setGrouped(true), io.disconnect()), { threshold: 0.55 })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [product])
+/* ------------------------------------------------------------------ 02 how: browse-all tiles */
 
-  const COLS = 6
-  const cols = useMemo(() => {
-    if (!product) return []
-    const vs = [...product.variants].sort((a, b) => b.offers.length - a.offers.length)
-    const top = vs.slice(0, COLS - 1).map((v) => ({ name: v.name, n: v.offers.length, sellers: v.suppliers }))
-    const rest = vs.slice(COLS - 1)
-    top.push({ name: `${rest.length} more variants`, n: rest.reduce((s, v) => s + v.offers.length, 0), sellers: 0 })
-    return top
-  }, [product])
-  const total = cols.reduce((s, c) => s + c.n, 0)
-  const tallest = Math.max(1, ...cols.slice(0, -1).map((c) => c.n), Math.min(36, cols.at(-1)?.n ?? 0))
-
-  // scattered positions are seeded so the picture is stable between renders
-  const dots = useMemo(() => {
-    const out: { x: number; y: number; gx: number; gy: number; c: number }[] = []
-    let seed = 7
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
-    cols.forEach((col, c) => {
-      // the long tail is drawn as a sample: its real count is printed above it
-      const shown = c === cols.length - 1 ? Math.min(col.n, 36) : col.n
-      for (let i = 0; i < shown; i++) {
-        const per = 6
-        out.push({ x: rnd() * 96, y: rnd() * 88, gx: (c + 0.5) * (100 / COLS) + ((i % per) - (per - 1) / 2) * 1.55, gy: 74 - Math.floor(i / per) * Math.min(3.4, 58 / Math.ceil(tallest / per)), c })
-      }
-    })
-    return out
-  }, [cols, tallest])
-
-  return (
-    <Section index="01" title="The problem" aside={poi ? `Burj Khalifa · ${poi.listings} listings · ${poi.offers} priced options` : undefined}>
-      <div className="og-grid h-prob">
-        <div className="h-prob-copy og-reveal">
-          <h2 className="og-display h-big">
-            {poi ? poi.listings : '—'} listings.
-            <br />
-            <span className="acid-coral">One ticket.</span>
-          </h2>
-          <p className="og-lede">
-            Suppliers sell the same observation deck as "124 &amp; 125 Level Tickets", "Silver Tickets", "Entry Ticket Only". A keyword search shows all of them. Merge them naively and a Level 148 ticket with hotel transfer ends up priced against a non-prime Level 124 ticket.
-          </p>
-          <p className="og-body">
-            OfferGraph keeps the product as one card and splits it into <b>variants</b> by level, time slot, transfer, meal and add-ons. Price is compared only inside a variant.
-          </p>
-          <button className="og-btn secondary" onClick={() => setGrouped((g) => !g)} aria-pressed={grouped}>
-            {grouped ? 'Show as suppliers list them' : 'Group into variants'}
-          </button>
-        </div>
-        <div className={`h-field og-card ${grouped ? 'grouped' : ''}`} ref={box} role="img" aria-label={`${total} priced offers for Burj Khalifa ${grouped ? 'grouped into variants' : 'as suppliers list them'}`}>
-          <span className="h-field-state og-micro">{grouped ? `1 product · ${product?.variants.length ?? '—'} variants` : `${total} offers, ungrouped`}</span>
-          {dots.map((d, i) => (
-            <i
-              key={i}
-              className={`c${d.c}`}
-              style={{
-                left: `${grouped ? d.gx : d.x}%`,
-                top: `${grouped ? d.gy : d.y}%`,
-                transitionDelay: `${(i % 40) * 9}ms`,
-              }}
-            />
-          ))}
-          <div className="h-field-cols" aria-hidden>
-            {cols.map((c, i) => (
-              <div key={i} style={{ left: `${i * (100 / COLS)}%`, width: `${100 / COLS}%` }}>
-                <b className="og-num">{c.n}</b>
-                <span>
-                  {c.name}
-                  {c.sellers > 1 ? ` · ${c.sellers} sellers` : ''}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </Section>
-  )
-}
-
-/* ------------------------------------------------------------------ 02 how: the funnel */
-
-function How({ bench, meta }: { bench: Bench; meta: CatalogMeta | null }) {
+function Browse({ bench, meta }: { bench: Bench; meta: CatalogMeta | null }) {
   const st = bench.catalog?.stages
   const bl = bench.catalog?.block
-  const steps = [
-    { k: 'Extract', t: 'Each option becomes inclusion axes, each with the text that proves it. "Not stated" never counts as a match.', n: meta ? fmt(meta.offers) : '—', u: 'options read' },
-    { k: 'Block', t: 'Only listings that share an attraction and key words are compared. No all-pairs loop.', n: bl ? compact(bl.candidatePairs) : '—', u: bl ? `pairs, not ${compact(bl.naivePairs)}` : 'candidate pairs' },
-    { k: 'Score', t: 'Vetoes for a different attraction, type or seller, then a score on name, operator, duration, price and inclusions.', n: st ? compact(st['auto-same'] + st['auto-different'] + st.veto) : '—', u: 'decided by rules' },
-    { k: 'LLM if unsure', t: 'Only the uncertain band goes to a small model, 20 pairs per call, cached by content.', n: st ? fmt(st.llm) : '—', u: 'pairs to the LLM' },
-    { k: 'A person', t: 'Still unsure? It is never merged automatically. It waits for a human.', n: st ? fmt(st.review) : '—', u: 'pairs for review' },
+  const tiles = [
+    { c: 'lime', k: 'Extract', n: meta ? fmt(meta.offers) : '—', u: 'options read', t: 'Each option becomes inclusion facts, each with the text that proves it.' },
+    { c: 'coral', k: 'Block', n: bl ? compact(bl.candidatePairs) : '—', u: bl ? `pairs, not ${compact(bl.naivePairs)}` : 'pairs', t: 'Only listings that share an attraction are compared. No all-pairs loop.' },
+    { c: 'paper', k: 'Score', n: st ? compact(st.veto + st['auto-same'] + st['auto-different']) : '—', u: 'decided by rules', t: 'Vetoes, then a score on name, operator, duration, price and inclusions.' },
+    { c: 'forest', k: 'Ask an LLM', n: st ? fmt(st.llm) : '—', u: 'unsure pairs only', t: 'A small model, 20 pairs per call, cached by content.' },
+    { c: 'amber', k: 'Ask a person', n: st ? fmt(st.review) : '—', u: 'never auto-merged', t: 'Still unsure? It waits for a human.' },
   ]
   return (
-    <Section index="02" title="How it works" aside="src/engine/match · npm run build:catalog">
-      <ol className="h-steps">
-        {steps.map((s, i) => (
-          <li key={s.k} className="og-reveal" style={{ transitionDelay: `${i * 70}ms` }}>
-            <span className="og-micro">0{i + 1}</span>
-            <h3 className="og-h1">{s.k}</h3>
-            <b className={`og-num ${i === 3 ? 'lime' : ''}`}>{s.n}</b>
-            <span className="u">{s.u}</span>
-            <p className="og-body">{s.t}</p>
-          </li>
-        ))}
-      </ol>
-    </Section>
+    <section className="sp-sec">
+      <div className="og-wrap">
+        <Head k="02 · How it works" title="Five steps, cheapest first" sub="Each step only sees what the one before could not decide. The expensive steps get the least." />
+        <div className="sp-browse">
+          {tiles.map((t, i) => (
+            <article key={t.k} className={`sp-tile ${t.c} og-reveal`} style={{ transitionDelay: `${i * 60}ms` }}>
+              <span className="sp-tile-i">0{i + 1}</span>
+              <h3>{t.k}</h3>
+              <p>{t.t}</p>
+              <div className="sp-tile-art">
+                <b>{t.n}</b>
+                <span>{t.u}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
   )
 }
 
-/* ------------------------------------------------------------------ 03 proof */
+/* ------------------------------------------------------------------ 03 proof: wrapped story */
 
-function Proof({ bench, meta }: { bench: Bench; meta: CatalogMeta | null }) {
+function Wrapped({ bench, meta }: { bench: Bench; meta: CatalogMeta | null }) {
+  const row = useRef<HTMLDivElement>(null)
+  const [at, setAt] = useState(0)
   const big = bench.scale?.results.at(-1)
-  const cost = bench.cost?.strategies.find((s) => s.id === 'cascade-real')
-  const costAll = bench.cost?.strategies.find((s) => s.id === 'llm-every-candidate')
-  const gem = (s: typeof cost) => (s ? Object.entries(s.costPer1000Records).find(([k]) => k.startsWith('Gemini') && k.includes('standard'))?.[1] : undefined)
+  const gem = (id: string) => {
+    const s = bench.cost?.strategies.find((x) => x.id === id)
+    return s ? Object.entries(s.costPer1000Records).find(([k]) => k.startsWith('Gemini') && k.includes('standard'))?.[1] : undefined
+  }
+  const cost = gem('cascade-real')
+  const costAll = gem('llm-every-candidate')
   const search = bench.load?.scenarios.find((s) => s.id === 'search')
   const lf = meta?.likeForLike
   const labels = bench.match?.labels
-  const items = [
-    { n: big ? `${(big.ms.matchTotal / 1000).toFixed(1)} s` : '—', t: big ? `to match ${compact(big.records)} records on one thread` : 'scale run', s: big ? `${compact(big.candidatePairs)} pairs compared instead of ${compact(big.naivePairs)} · B³ F1 ${big.bcubed.f1.toFixed(3)}` : '', tag: 'bench:scale' },
-    { n: gem(cost) !== undefined ? `$${gem(cost)!.toFixed(3)}` : '—', t: 'LLM cost per 1,000 records', s: gem(costAll) !== undefined ? `vs $${gem(costAll)!.toFixed(2)} if the LLM checked every candidate pair` : '', tag: 'bench:cost' },
-    { n: search ? `${search.p95} ms` : '—', t: 'search p95 in production', s: search ? `${search.supplierCallsPerRequest} supplier calls per search, served from cache` : '', tag: 'bench:load' },
-    { n: pct(lf?.pairShareGapAtLeast10pct), t: 'of seller pairs selling an identical variant differ by 10% or more', s: lf ? `median saving ${pct(lf.medianSavingCheapestVsMedianOffer)}: cheapest identical vs typical offer` : '', tag: 'build:catalog' },
+
+  const cards = [
+    { c: 'lime', pre: 'We matched', n: big ? compact(big.records) : '—', mid: 'records in', n2: big ? `${(big.ms.matchTotal / 1000).toFixed(1)} s` : '—', foot: big ? `One laptop thread. ${compact(big.candidatePairs)} pairs compared instead of ${compact(big.naivePairs)}. B³ F1 ${big.bcubed.f1.toFixed(3)}.` : '', tag: 'bench:scale' },
+    { c: 'coral', pre: 'The LLM cost per 1,000 records', n: cost !== undefined ? `$${cost.toFixed(3)}` : '—', mid: costAll !== undefined ? `instead of $${costAll.toFixed(2)}` : '', foot: 'It only sees the pairs the rules cannot decide.', tag: 'bench:cost' },
+    { c: 'ink', pre: 'A search answers in', n: search ? `${search.p95} ms` : '—', mid: 'p95, in production', foot: search ? `${search.supplierCallsPerRequest} supplier calls per search. The catalog is served from cache.` : '', tag: 'bench:load' },
+    { c: 'paper', pre: 'Sellers of the identical variant disagree on price', n: pct(lf?.pairShareGapAtLeast10pct), mid: 'of seller pairs differ by 10% or more', foot: lf ? `${pct(lf.pairShareTermsDiffer)} also differ in cancellation terms.` : '', tag: 'build:catalog' },
+    { c: 'forest', pre: 'Picking the cheapest identical offer saves a median', n: pct(lf?.medianSavingCheapestVsMedianOffer), mid: 'against the typical offer', foot: 'Only identical offers are compared, so the saving is real.', tag: 'build:catalog' },
+    { c: 'amber', pre: 'Still being checked', n: labels ? `${labels.pairs}` : '—', mid: 'real pairs, labelled by four people', foot: 'Precision and recall go on the Proof page once 150 pairs are settled. No machine labels are shown as human ones.', tag: 'eval:match' },
   ]
+
+  const onScroll = () => {
+    const el = row.current
+    if (!el) return
+    const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 1
+    const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4
+    setAt(end ? cards.length - 1 : Math.min(cards.length - 1, Math.round(el.scrollLeft / (w + 16))))
+  }
+  const step = (d: number) => {
+    const el = row.current
+    const w = (el?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 300
+    el?.scrollBy({ left: d * (w + 16), behavior: 'smooth' })
+  }
+
   return (
-    <Section index="03" title="Measured, not claimed" aside="every number links to the script that wrote it" className="h-proof">
-      <div className="h-proof-grid">
-        {items.map((it, i) => (
-          <div key={i} className="og-reveal" style={{ transitionDelay: `${i * 80}ms` }}>
-            <b className="og-num">{it.n}</b>
-            <p className="t">{it.t}</p>
-            <p className="s">{it.s}</p>
-            <code className="og-micro">{it.tag}</code>
-          </div>
-        ))}
-      </div>
-      <div className="h-valid og-reveal">
-        <div>
-          <span className="og-micro">Validation</span>
-          <p>
-            {labels ? `${labels.pairs} real Dubai pairs are being labelled by four people.` : 'Real Dubai pairs are being labelled by four people.'} Precision and recall appear on the Proof page once 150 pairs are settled. No machine labels are shown as human ones.
-          </p>
+    <section className="sp-sec sp-wrapped">
+      <div className="og-wrap">
+        <Head
+          k="03 · Measured, not claimed"
+          title="OfferGraph, Wrapped"
+          sub="Round 2 in six numbers. Each one is written by a script you can rerun."
+          action={
+            <div className="sp-arrows">
+              <button onClick={() => step(-1)} disabled={at === 0} aria-label="Previous">
+                <ChevronLeft />
+              </button>
+              <button onClick={() => step(1)} disabled={at === cards.length - 1} aria-label="Next">
+                <ChevronRight />
+              </button>
+            </div>
+          }
+        />
+        <div className="sp-progress" aria-hidden>
+          {cards.map((_, i) => (
+            <i key={i} className={i <= at ? 'on' : ''} />
+          ))}
         </div>
-        <button className="og-btn secondary" onClick={() => go('benchmark')}>
-          Open Proof <ArrowRight />
+        <div className="sp-stories" ref={row} onScroll={onScroll}>
+          {cards.map((c, i) => (
+            <article key={i} className={`sp-story ${c.c} og-reveal`} style={{ transitionDelay: `${i * 70}ms` }}>
+              <span className="sp-story-k">
+                {i + 1} / {cards.length}
+              </span>
+              <p className="pre">{c.pre}</p>
+              <b className="n">{c.n}</b>
+              {c.mid && <p className="mid">{c.mid}</p>}
+              {c.n2 && <b className="n n2">{c.n2}</b>}
+              <p className="foot">{c.foot}</p>
+              <code>{c.tag}</code>
+            </article>
+          ))}
+        </div>
+        <button className="sp-pill sp-proof-btn og-reveal" onClick={() => go('benchmark')}>
+          Open the full proof <ArrowRight />
         </button>
       </div>
-    </Section>
+    </section>
   )
 }
 
-/* ------------------------------------------------------------------ 04 explore */
+/* ------------------------------------------------------------------ 04 explore: shelves */
 
-function Explore({ meta }: { meta: CatalogMeta | null }) {
-  const pois = (meta?.pois ?? []).filter((p) => p.multiSupplierVariants > 0).sort((a, b) => b.multiSupplierVariants - a.multiSupplierVariants).slice(0, 8)
+const MORE: { id: Page; title: string; sub: string; c: string; tag: string }[] = [
+  { id: 'live', title: 'Live India', sub: 'Real Viator search with checks per listing and an agent one tap away', c: 'lime', tag: 'Live data' },
+  { id: 'offers', title: 'Offer flow', sub: 'A plain request to ranked offers on a map', c: 'coral', tag: 'Demo' },
+  { id: 'compare', title: 'Compare variants', sub: 'Raw supplier feed vs OfferGraph variants', c: 'paper', tag: 'Demo' },
+  { id: 'hotels', title: 'Hotels', sub: 'Property and room matching, review queue', c: 'forest', tag: 'Demo' },
+  { id: 'network', title: 'Rollout network', sub: 'Indian outbound markets', c: 'amber', tag: 'Demo' },
+]
+
+function Shelves({ shelf, meta }: { shelf: Shelf[]; meta: CatalogMeta | null }) {
   return (
-    <Section index="04" title="Explore" aside="real data first, the demo after">
-      <div className="h-explore">
-        <div className="h-index og-reveal">
-          <h3 className="og-h1">Dubai catalog</h3>
-          <p className="og-body">Attractions where several sellers sell an identical variant, so the price comparison is like-for-like.</p>
-          <ul>
-            {pois.map((p) => (
-              <li key={p.id}>
-                <button onClick={() => (window.location.hash = `/sightseeing/${p.id}`)}>
-                  <span>{p.name}</span>
-                  <em>{fmt(p.listings)} listings</em>
-                  <b>{p.multiSupplierVariants} shared variants</b>
-                  <ArrowUpRight />
-                </button>
-              </li>
-            ))}
-          </ul>
+    <section className="sp-sec">
+      <div className="og-wrap">
+        <Head
+          k="04 · Explore"
+          title="Where sellers compete on the same ticket"
+          sub="Attractions with the most variants sold by several sellers."
+          action={
+            <button className="sp-showall" onClick={() => go('sightseeing')}>
+              Show all {meta ? meta.pois.length : ''}
+            </button>
+          }
+        />
+        <div className="sp-shelf og-reveal">
+          {(shelf.length ? shelf : Array.from({ length: 6 }, () => null)).map((s, i) =>
+            s ? (
+              <button key={s.poi.id} className="sp-card" onClick={() => (window.location.hash = `/sightseeing/${s.poi.id}`)}>
+                <div className="sp-card-img">
+                  {s.top?.image ? <img src={s.top.image} alt="" loading="lazy" decoding="async" /> : <span className="sp-card-ph">{s.poi.name[0]}</span>}
+                  <span className="sp-card-play" aria-hidden>
+                    <Play />
+                  </span>
+                </div>
+                <b>{s.poi.name}</b>
+                <span>
+                  {s.poi.multiSupplierVariants} shared variants · {fmt(s.poi.listings)} listings
+                </span>
+              </button>
+            ) : (
+              <div key={i} className="sp-card sk-card" />
+            ),
+          )}
         </div>
-        <div className="h-side">
-          <button className="h-tile og-card og-reveal" onClick={() => go('live')}>
-            <Radio />
-            <h3 className="og-h3">Live India</h3>
-            <p className="og-body">Real Viator search for 81 Indian cities. Must-haves checked against the supplier's own facts, with a human agent one tap away.</p>
-            <span className="og-tag pass">Live supplier data</span>
-          </button>
-          <div className="h-tile og-card og-reveal">
-            <h3 className="og-h3">Singapore demo</h3>
-            <p className="og-body">The full request-to-offer flow, including hotels, on a labelled synthetic feed.</p>
-            <div className="h-demo-links">
-              {DEMO.map((d) => (
-                <button key={d.id} onClick={() => go(d.id)}>
-                  {d.label} <ArrowRight />
-                </button>
-              ))}
-            </div>
-            <span className="og-tag">Synthetic data</span>
+
+        <div className="sp-head sp-head-2 og-reveal">
+          <div>
+            <h2 className="sp-h2 sm">More from OfferGraph</h2>
           </div>
         </div>
+        <div className="sp-shelf og-reveal">
+          {MORE.map((m) => (
+            <button key={m.id} className="sp-card" onClick={() => go(m.id)}>
+              <div className={`sp-card-img sp-type ${m.c}`}>
+                <span className="sp-type-t">{m.title}</span>
+                <span className="sp-card-play" aria-hidden>
+                  <Play />
+                </span>
+              </div>
+              <b>
+                {m.title} <em className={m.tag === 'Live data' ? 'is-live' : ''}>{m.tag}</em>
+              </b>
+              <span>{m.sub}</span>
+            </button>
+          ))}
+        </div>
       </div>
-    </Section>
+    </section>
   )
 }
+
+/* ------------------------------------------------------------------ footer */
 
 function Footer({ meta }: { meta: CatalogMeta | null }) {
   return (
-    <footer className="h-foot">
+    <footer className="sp-foot">
       <div className="og-wrap">
-        <div className="h-foot-word og-display" aria-hidden>
-          OfferGraph
-        </div>
-        <div className="h-foot-row">
-          <span>Zenithly · VoyageHack 4.0 (TBO)</span>
-          <span>{meta ? `Source: ${meta.source.split(';')[0]}` : ''}</span>
-          <span className="links">
+        <div className="sp-foot-cols">
+          <div>
+            <b>Product</b>
+            <button onClick={() => go('sightseeing')}>Dubai catalog</button>
+            <button onClick={() => go('benchmark')}>Proof</button>
+            <button onClick={() => go('live')}>Live India</button>
+          </div>
+          <div>
+            <b>Singapore demo</b>
+            <button onClick={() => go('offers')}>Offer flow</button>
+            <button onClick={() => go('compare')}>Compare variants</button>
+            <button onClick={() => go('hotels')}>Hotels</button>
+            <button onClick={() => go('network')}>Rollout network</button>
+          </div>
+          <div>
+            <b>Team</b>
             <a href="/?label">Labelling</a>
             <a href="/?inbox">Agent inbox</a>
             <a href="https://github.com/hameed0342j/offergraph" target="_blank" rel="noreferrer">
               GitHub
             </a>
-          </span>
+          </div>
         </div>
-        <p className="h-foot-note">
-          <Check /> Nothing on this page is typed by hand: counts come from the live catalog and the benchmark scripts.
-        </p>
+        <div className="sp-foot-row">
+          <span>Zenithly · VoyageHack 4.0 (TBO)</span>
+          <span>{meta ? `Source: ${meta.source.split(';')[0]}. Catalog built ${new Date(meta.builtAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}.` : ''}</span>
+        </div>
+        <p className="sp-foot-note">Nothing on this page is typed by hand: counts come from the live catalog and the benchmark scripts.</p>
       </div>
     </footer>
+  )
+}
+
+/* ------------------------------------------------------------------ player bar: now comparing */
+
+function Player({ product, v }: { product: CatalogProduct | null; v: CatalogVariant | null }) {
+  const offers = useMemo(() => (v ? v.offers.filter((o) => o.price !== null).sort((a, b) => a.price! - b.price!) : []), [v])
+  if (!product || !v || offers.length < 2) return null
+  const best = offers[0]
+  const top = offers[offers.length - 1]
+  const sellers = new Set(v.offers.map((o) => o.operator)).size
+  return (
+    <aside className="sp-player" aria-label="Now comparing">
+      <div className="sp-player-l">
+        {product.image && <img src={product.image} alt="" />}
+        <div>
+          <span className="og-micro">Now comparing</span>
+          <b>{product.name}</b>
+          <em>
+            {v.name} · {sellers} sellers
+          </em>
+        </div>
+      </div>
+      <div className="sp-player-c">
+        <div className="sp-player-p">
+          <Eq />
+          <span>
+            Cheapest identical <b>{usd(best.price)}</b> <em>{best.operator}</em>
+          </span>
+        </div>
+        <div className="sp-scrub">
+          <span>{usd(best.price)}</span>
+          <span className="bar">
+            <i style={{ width: `${(best.price! / top.price!) * 100}%` }} />
+          </span>
+          <span>{usd(top.price)}</span>
+        </div>
+      </div>
+      <button className="sp-player-go" onClick={() => (window.location.hash = productHash(product))}>
+        Compare {offers.length} offers <ArrowRight />
+      </button>
+    </aside>
   )
 }
