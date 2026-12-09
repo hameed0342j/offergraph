@@ -2,7 +2,7 @@
 // into variants by what is actually included, and priced like-for-like. The "cheapest" badge only ever
 // compares offers with an identical fingerprint; everything else is shown as a different variant.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowUpRight, Check, ChevronDown, CircleHelp, GitMerge, Layers, RefreshCw, Star, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, CircleHelp, GitMerge, Layers, RefreshCw, Search, Star, X } from 'lucide-react'
 import type { CatalogProduct, CatalogSummary, CatalogVariant } from '../engine/match/catalog'
 import { LEVEL_NAME } from '../engine/match/cascade'
 import { checkLive, compatible, fetchMeta, fetchPoi, fetchProduct, type CatalogMeta, type LiveCheck } from '../lib/sightseeing'
@@ -61,7 +61,7 @@ export function SightseeingView() {
 
   if (meta.data && meta.data.built === false) return <div className="ss"><p className="ss-empty">The catalog has not been built yet.</p></div>
   return (
-    <div className="ss">
+    <div className={`ss ${product ? 'has-product' : ''}`}>
       <Side meta={meta.data} poi={poi} />
       <main className="ss-main">
         {meta.error && <p className="ss-banner">Catalog unavailable: {meta.error}</p>}
@@ -73,13 +73,24 @@ export function SightseeingView() {
 
 function Side({ meta, poi }: { meta: CatalogMeta | null; poi: string }) {
   const lf = meta?.likeForLike
-  const pois = (meta?.pois ?? []).filter((p) => p.listings >= 5)
+  const [q, setQ] = useState('')
+  const pois = (meta?.pois ?? []).filter((p) => p.listings >= 5 && p.name.toLowerCase().includes(q.trim().toLowerCase()))
+  const groups = [
+    { k: 'attraction', label: 'Attractions' },
+    { k: 'experience', label: 'Tours and experiences' },
+  ] as const
   return (
     <aside className="ss-side a-blur" style={d(150)}>
-      <span className="ss-kicker">
+      <span className="og-micro ss-kicker">
         <GitMerge /> Dubai · like-for-like
       </span>
-      <h1 className="ss-title">Every seller, one product, honest prices</h1>
+      <h1 className="og-display ss-title">
+        Every seller,
+        <br />
+        one product,
+        <br />
+        <span>honest prices</span>
+      </h1>
       {meta && (
         <p className="ss-sub">
           {meta.listings.toLocaleString('en-US')} Viator listings from {meta.operators} sellers became {meta.products.toLocaleString('en-US')} products and {meta.variants.toLocaleString('en-US')} variants. Prices are only compared inside a variant.
@@ -88,27 +99,41 @@ function Side({ meta, poi }: { meta: CatalogMeta | null; poi: string }) {
       {lf && (
         <div className="ss-stats">
           <div>
-            <b>{pct(lf.pairShareGapAtLeast10pct)}</b>
+            <b className="og-num">{pct(lf.pairShareGapAtLeast10pct)}</b>
             <span>of seller pairs selling the identical variant differ by 10% or more</span>
           </div>
           <div>
-            <b>{pct(lf.medianSavingCheapestVsMedianOffer)}</b>
+            <b className="og-num">{pct(lf.medianSavingCheapestVsMedianOffer)}</b>
             <span>median saving: cheapest identical offer vs the typical one</span>
           </div>
           <div>
-            <b>{pct(lf.pairShareTermsDiffer)}</b>
+            <b className="og-num">{pct(lf.pairShareTermsDiffer)}</b>
             <span>of those pairs have different cancellation terms</span>
           </div>
         </div>
       )}
-      <nav className="ss-pois" aria-label="Attractions">
-        {pois.map((p) => (
-          <button key={p.id} className={`ss-poi ${p.id === poi ? 'on' : ''}`} onClick={() => goTo(p.id)} aria-current={p.id === poi ? 'page' : undefined}>
-            {p.name}
-            <em>{p.listings}</em>
-          </button>
-        ))}
-      </nav>
+      <div className="ss-index">
+        <label className="ss-find">
+          <Search />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find an attraction" aria-label="Find an attraction" />
+        </label>
+        {groups.map((g) => {
+          const list = pois.filter((p) => p.kind === g.k)
+          if (!list.length) return null
+          return (
+            <nav key={g.k} className="ss-pois" aria-label={g.label}>
+              <span className="og-micro">{g.label}</span>
+              {list.map((p) => (
+                <button key={p.id} className={`ss-poi ${p.id === poi ? 'on' : ''}`} onClick={() => goTo(p.id)} aria-current={p.id === poi ? 'page' : undefined}>
+                  <span>{p.name}</span>
+                  <em>{p.listings.toLocaleString('en-US')}</em>
+                </button>
+              ))}
+            </nav>
+          )
+        })}
+        {!pois.length && <p className="ss-note">No attraction matches "{q}".</p>}
+      </div>
       {meta && (
         <p className="ss-note">
           Catalog built {dateOf(Date.parse(meta.builtAt))} · prices in USD at ECB rates of {meta.fx.date} · live prices on request
@@ -132,19 +157,30 @@ function Listing({ poi, products, related, error, meta }: { poi: string; product
   return (
     <>
       {stat && (
-        <div className="ss-before-after a-blur" style={d(100)}>
-          <span>
-            <b>{stat.listings}</b> seller listings
-          </span>
-          <span className="ss-arrow">→</span>
-          <span>
-            <b>{stat.products}</b> products
-          </span>
-          <span className="ss-arrow">→</span>
-          <span>
-            <b>{stat.variants}</b> variants, <b>{stat.multiSupplierVariants}</b> sold by several sellers
-          </span>
-        </div>
+        <header className="ss-lhead a-blur" style={d(100)}>
+          <span className="og-micro">{stat.kind === 'attraction' ? 'Attraction' : 'Tours and experiences'} · Dubai</span>
+          <h2 className="og-display">{stat.name}</h2>
+          <dl className="ss-funnel">
+            <div>
+              <dt className="og-num">{stat.listings.toLocaleString('en-US')}</dt>
+              <dd>seller listings</dd>
+            </div>
+            <ArrowRight className="ss-arrow" aria-hidden />
+            <div>
+              <dt className="og-num">{stat.products.toLocaleString('en-US')}</dt>
+              <dd>{stat.products === 1 ? 'product' : 'products'}</dd>
+            </div>
+            <ArrowRight className="ss-arrow" aria-hidden />
+            <div>
+              <dt className="og-num">{stat.variants.toLocaleString('en-US')}</dt>
+              <dd>variants</dd>
+            </div>
+            <div className="lime">
+              <dt className="og-num">{stat.multiSupplierVariants}</dt>
+              <dd>sold by several sellers</dd>
+            </div>
+          </dl>
+        </header>
       )}
       <ul className="ss-grid">
         {products.slice(0, 60).map((p, i) => (
@@ -153,7 +189,7 @@ function Listing({ poi, products, related, error, meta }: { poi: string; product
       </ul>
       {related.length > 0 && (
         <>
-          <h2 className="ss-section">Tours and combos that include {stat?.name ?? 'it'}</h2>
+          <h2 className="ss-section og-section-head"><span className="og-index">+</span>Tours and combos that include {stat?.name ?? 'it'}</h2>
           <ul className="ss-grid">
             {related.slice(0, 24).map((p, i) => (
               <ProductCard key={p.id} p={p} i={i} />
@@ -177,6 +213,7 @@ function ProductCard({ p, i }: { p: CatalogSummary; i: number }) {
               <Layers /> {p.listings} listings merged
             </span>
           )}
+          {p.maxSpread !== null && p.maxSpread >= 0.1 && <span className="og-tag coral ss-card-spread">Same variant · up to {Math.round(p.maxSpread * 100)}% apart</span>}
         </div>
         <div className="ss-card-body">
           <h3>{p.name}</h3>
@@ -203,7 +240,9 @@ function ProductCard({ p, i }: { p: CatalogSummary; i: number }) {
             <span className="ss-from">
               from <b>{usd(p.fromPrice)}</b>
             </span>
-            {p.maxSpread !== null && p.maxSpread >= 0.1 && <span className="ss-spread">same variant, up to {Math.round(p.maxSpread * 100)}% apart</span>}
+            <span className="ss-card-go">
+              Compare <ArrowRight />
+            </span>
           </div>
         </div>
       </button>
@@ -252,6 +291,8 @@ function Detail({ id, poi }: { id: string; poi: string }) {
   if (error) return <p className="ss-banner">Could not load this product: {error}</p>
   if (!p) return <div className="ss-detail skeleton" />
   const offers = p.variants.reduce((s, v) => s + v.offers.length, 0)
+  const shared = p.variants.filter((v) => v.suppliers > 1)
+  const widest = shared.reduce<CatalogVariant | null>((m, v) => (v.min && v.max && (!m || v.max / v.min > m.max! / m.min!) ? v : m), null)
   return (
     <article className="ss-detail a-blur" style={d(60)}>
       <button className="ss-back" onClick={() => goTo(poi)}>
@@ -260,7 +301,8 @@ function Detail({ id, poi }: { id: string; poi: string }) {
       <header className="ss-head">
         {p.image && <img src={p.image} alt="" className="ss-head-img" />}
         <div>
-          <h2>{p.name}</h2>
+          <span className="og-micro">{p.primaryName} · {p.kind}</span>
+          <h2 className="og-h1">{p.name}</h2>
           <div className="ss-card-meta">
             {p.rating !== null && (
               <span>
@@ -279,6 +321,22 @@ function Detail({ id, poi }: { id: string; poi: string }) {
             <CircleHelp /> Why are these one product?
           </button>
         </div>
+        <dl className="ss-sum og-paper">
+          <div>
+            <dt className="og-num">{shared.length}</dt>
+            <dd>variants sold by several sellers: these are the honest comparisons</dd>
+          </div>
+          {widest && (
+            <div>
+              <dt className="og-num coral">
+                {usd(widest.min)}–{usd(widest.max)}
+              </dt>
+              <dd>
+                one identical variant ({widest.name}), {widest.suppliers} sellers
+              </dd>
+            </div>
+          )}
+        </dl>
       </header>
 
       <div className="ss-modes" role="tablist" aria-label="View">

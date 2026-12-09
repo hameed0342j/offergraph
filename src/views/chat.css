@@ -202,3 +202,15 @@
 .chat-video-bar span{margin-right:auto}
 .chat-video-bar button{font:600 12px Inter,sans-serif;padding:5px 12px;border-radius:999px;border:0;background:#1fae5b;color:#fff;cursor:pointer}
 .chat-video-bar button.end{background:#e5484d}
+
+/* mobile: sit above the tab bar (60px + 10px inset) instead of on top of it */
+@media (max-width: 899px) {
+  .chat-fab {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    right: 12px;
+  }
+  .chat {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    height: min(56rem, calc(100vh - 110px));
+  }
+}

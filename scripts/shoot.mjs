@@ -13,18 +13,18 @@ mkdirSync(out, { recursive: true })
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 
 const SHOTS = [
-  { id: 'S01', w: 1277, h: 667, t: 99, page: '' },
-  { id: 'S01-1440', w: 1440, h: 900, t: 99, page: '' },
-  { id: 'S01-1920', w: 1920, h: 1080, t: 99, page: '' },
-  ...[0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6].map((t) => ({ id: `S01m-${String(t).replace('.', '_')}`, w: 1277, h: 667, t, page: '' })),
-  { id: 'S01d', w: 1277, h: 667, t: 99, page: '', focus: true },
+  { id: 'S01', w: 1277, h: 667, t: 99, page: 'offers' },
+  { id: 'S01-1440', w: 1440, h: 900, t: 99, page: 'offers' },
+  { id: 'S01-1920', w: 1920, h: 1080, t: 99, page: 'offers' },
+  ...[0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6].map((t) => ({ id: `S01m-${String(t).replace('.', '_')}`, w: 1277, h: 667, t, page: 'offers' })),
+  { id: 'S01d', w: 1277, h: 667, t: 99, page: 'offers', focus: true },
   { id: 'S02', w: 1440, h: 900, t: 99, page: 'compare' },
   { id: 'S03', w: 1440, h: 900, t: 99, page: 'hotels' },
   { id: 'S04', w: 1277, h: 667, t: 99, page: 'network' },
   { id: 'S05', w: 1440, h: 900, t: 99, page: 'benchmark' },
-  { id: 'S06', w: 390, h: 844, t: 99, page: '', dpr: 2, full: true },
+  { id: 'S06', w: 390, h: 844, t: 99, page: 'offers', dpr: 2, full: true },
   { id: 'S06h', w: 390, h: 844, t: 99, page: 'hotels', dpr: 2, full: true },
-  { id: 'S01c', w: 1277, h: 667, t: 99, page: '', event: true },
+  { id: 'S01c', w: 1277, h: 667, t: 99, page: 'offers', event: true },
 ]
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--hide-scrollbars', '--force-color-profile=srgb', '--disable-gpu-vsync'] })

@@ -17,6 +17,7 @@ import { AGENT_MODE, ChatPanel } from './views/Chat'
 import { AgentInbox, INBOX_MODE } from './views/Inbox'
 import { LABEL_MODE, LabelPage } from './views/Label'
 import { Placeholder } from './views/Placeholder'
+import { HomeView } from './views/Home'
 
 function Screens() {
   const vp = useViewport()
@@ -30,12 +31,14 @@ function Screens() {
   }, [page])
   return (
     <>
-      {page === 'hotels' ? <HotelMap vp={vp} /> : page !== 'network' && page !== 'live' && page !== 'sightseeing' && <CityMap vp={vp} dim={page !== 'offers'} interactive={page === 'offers'} />}
+      {page === 'hotels' ? <HotelMap vp={vp} /> : page !== 'network' && page !== 'live' && page !== 'sightseeing' && page !== 'home' && <CityMap vp={vp} dim={page !== 'offers'} interactive={page === 'offers'} />}
       <TopNav page={page} />
       {(page === 'offers' || page === 'hotels' || page === 'live') && <SearchBar />}
       <ClarifyDialog />
       {(page === 'live' || AGENT_MODE) && <ChatPanel />}
-      {page === 'live' ? (
+      {page === 'home' ? (
+        <HomeView />
+      ) : page === 'live' ? (
         <LiveView />
       ) : page === 'sightseeing' ? (
         <SightseeingView />
