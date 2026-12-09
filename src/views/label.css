@@ -939,3 +939,64 @@
     transition: none !important;
   }
 }
+
+/* music-app pass: sign-in reads like a sign-up screen (big heading, pill fields, pill buttons) */
+.lb-card {
+  border: 0;
+  border-radius: 12px;
+  background: #121410;
+}
+.lb-sign h1 {
+  font-size: clamp(34px, 6vw, 48px);
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+.lb-sign label {
+  font-weight: 700;
+  color: var(--text);
+}
+.lb-sign input {
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 1px solid #7c7f78;
+  background: #121410;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.lb-sign input:hover {
+  border-color: var(--text);
+}
+.lb-sign input:focus {
+  outline: none;
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text);
+}
+.lb-go,
+.lb-next,
+.lb-ghost {
+  border-radius: 99px;
+  font-weight: 800;
+}
+.lb-go:hover:not(:disabled),
+.lb-next:hover:not(:disabled) {
+  transform: scale(1.03);
+  background: #eaff7a;
+}
+.lb-ghost {
+  border: 1px solid #7c7f78;
+  background: transparent;
+  font-weight: 700;
+}
+.lb-ghost:hover:not(:disabled) {
+  border-color: var(--text);
+  background: transparent;
+}
+.lb-answer button {
+  border-radius: 10px;
+  border-color: transparent;
+  background: #1a1d16;
+}
+.lb-answer button:hover {
+  background: #23271e;
+}

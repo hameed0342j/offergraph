@@ -2,7 +2,7 @@
 // into variants by what is actually included, and priced like-for-like. The "cheapest" badge only ever
 // compares offers with an identical fingerprint; everything else is shown as a different variant.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, CircleHelp, GitMerge, Layers, RefreshCw, Search, Star, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Check, ChevronDown, CircleHelp, GitMerge, Layers, Play, RefreshCw, Search, Star, X } from 'lucide-react'
 import type { CatalogProduct, CatalogSummary, CatalogVariant } from '../engine/match/catalog'
 import { LEVEL_NAME } from '../engine/match/cascade'
 import { checkLive, compatible, fetchMeta, fetchPoi, fetchProduct, type CatalogMeta, type LiveCheck } from '../lib/sightseeing'
@@ -158,7 +158,10 @@ function Listing({ poi, products, related, error, meta }: { poi: string; product
     <>
       {stat && (
         <header className="ss-lhead a-blur" style={d(100)}>
-          <span className="og-micro">{stat.kind === 'attraction' ? 'Attraction' : 'Tours and experiences'} · Dubai</span>
+          {products[0]?.image && <img className="ss-banner-img" src={products[0].image} alt="" aria-hidden />}
+          <span className="ss-verified">
+            <BadgeCheck /> {stat.kind === 'attraction' ? 'Attraction' : 'Tours and experiences'} · Dubai · {stat.listings.toLocaleString('en-US')} listings merged
+          </span>
           <h2 className="og-display">{stat.name}</h2>
           <dl className="ss-funnel">
             <div>
@@ -180,8 +183,20 @@ function Listing({ poi, products, related, error, meta }: { poi: string; product
               <dd>sold by several sellers</dd>
             </div>
           </dl>
+          {products[0] && (
+            <div className="ss-actions">
+              <button className="m-play" onClick={() => goTo(products[0].primary, products[0].id)} aria-label={`Compare offers for ${products[0].name}`}>
+                <Play />
+              </button>
+              <span>
+                <b>Compare the top product</b>
+                <em>{products[0].name}</em>
+              </span>
+            </div>
+          )}
         </header>
       )}
+      {stat && <h3 className="ss-shelf-h">Products</h3>}
       <ul className="ss-grid">
         {products.slice(0, 60).map((p, i) => (
           <ProductCard key={p.id} p={p} i={i} />

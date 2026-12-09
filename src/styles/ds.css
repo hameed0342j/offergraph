@@ -4,7 +4,8 @@
 
 :root {
   --f-display: 'Archivo Variable', 'Archivo', 'Arial Narrow', sans-serif;
-  --f-text: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --f-text: 'Figtree Variable', 'Figtree', 'Inter Variable', system-ui, sans-serif;
+  --f-poster: 'Archivo Variable', 'Archivo', 'Arial Narrow', sans-serif;
   --f-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
 
   --ink: #0b0c0a;
@@ -56,12 +57,11 @@
 
 /* ---------- type ---------- */
 .og-display {
-  font-family: var(--f-display);
+  /* music-app headline: heavy geometric sans, sentence case, tight tracking */
+  font-family: var(--f-text);
   font-weight: 900;
-  font-stretch: 62%;
-  text-transform: uppercase;
-  line-height: 0.86;
-  letter-spacing: -0.015em;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
   margin: 0;
 }
 .og-display.wide {
@@ -69,18 +69,16 @@
   letter-spacing: -0.03em;
 }
 .og-h1 {
-  font-family: var(--f-display);
-  font-weight: 800;
-  font-stretch: 75%;
-  font-size: clamp(32px, 4vw, 52px);
-  line-height: 0.95;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  font-family: var(--f-text);
+  font-weight: 900;
+  font-size: clamp(32px, 4vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.05em;
   margin: 0;
 }
 .og-h2 {
-  font: 600 clamp(22px, 2vw, 28px) / 1.15 var(--f-text);
-  letter-spacing: -0.02em;
+  font: 800 clamp(22px, 2vw, 30px) / 1.1 var(--f-text);
+  letter-spacing: -0.04em;
   margin: 0;
 }
 .og-h3 {

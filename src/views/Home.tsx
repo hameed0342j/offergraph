@@ -12,7 +12,6 @@ import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Play } from 'lucide-
 import type { CatalogProduct, CatalogSummary, CatalogVariant } from '../engine/match/catalog'
 import { fetchMeta, fetchPoi, fetchProduct, type CatalogMeta } from '../lib/sightseeing'
 import { go, type Page } from '../shell/route'
-import '@fontsource-variable/figtree/index.css'
 import './home.css'
 
 const HERO_POI = 'burj-khalifa'

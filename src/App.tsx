@@ -18,6 +18,7 @@ import { AgentInbox, INBOX_MODE } from './views/Inbox'
 import { LABEL_MODE, LabelPage } from './views/Label'
 import { Placeholder } from './views/Placeholder'
 import { HomeView } from './views/Home'
+import './styles/music.css'
 
 function Screens() {
   const vp = useViewport()

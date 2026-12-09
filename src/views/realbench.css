@@ -132,3 +132,115 @@
     font-size: 1.1rem;
   }
 }
+
+/* music-app pass: a ranked chart of the headline numbers, tables read like tracklists */
+.rb-chart {
+  padding: 2rem 0 0.4rem;
+}
+.rb-chart h2 {
+  margin: 0 0 1.4rem;
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+.rb-chart ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rb-chart li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 0.4rem 1rem;
+  min-height: 13rem;
+  padding: 1.6rem 1.6rem 1.4rem 1rem;
+  border-radius: 1rem;
+  background: rgba(18, 20, 15, 0.96);
+  overflow: hidden;
+  transition: background 200ms var(--ease);
+}
+.rb-chart li:hover {
+  background: #1d2118;
+}
+.rb-rank {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  font-size: 11rem;
+  font-weight: 900;
+  line-height: 0.74;
+  letter-spacing: -0.08em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(222, 255, 71, 0.55);
+}
+.rb-chart li:first-child .rb-rank {
+  color: var(--lime);
+  -webkit-text-stroke: 0;
+}
+.rb-chart li > div {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.rb-chart b {
+  font-size: 3.4rem;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.rb-chart li > div > span {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.rb-chart em {
+  font-style: normal;
+  font-size: 1.1rem;
+  color: var(--text-3);
+}
+.rb-chart code {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.4rem;
+  font-size: 0.95rem;
+  color: var(--text-4);
+}
+.rb-table th {
+  font-weight: 600;
+  color: var(--text-3);
+}
+.rb-table tbody tr {
+  transition: background 150ms var(--ease);
+}
+.rb-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.rb-table td.lime {
+  font-weight: 800;
+}
+.rb .ph code {
+  border-radius: 99rem;
+}
+@media (max-width: 1180px) {
+  .rb-chart ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 899px) {
+  .rb-chart ol {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+  .rb-chart li {
+    min-height: 10rem;
+  }
+  .rb-rank {
+    font-size: 8.5rem;
+  }
+}

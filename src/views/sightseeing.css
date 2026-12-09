@@ -1363,3 +1363,240 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =====================================================================================================
+   Music-app pass: the side index reads like a library, each attraction like an artist page
+   (photo banner, verified line, play button), products like album covers.
+   ===================================================================================================== */
+.ss-title {
+  font-size: 40px;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+.ss-stats {
+  border: 0;
+  padding: 0;
+  gap: 8px;
+}
+.ss-stats div {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--m-card-2);
+}
+.ss-stats div + div {
+  border-top: 0;
+}
+.ss-stats b {
+  letter-spacing: -0.05em;
+}
+.ss-find {
+  border: 0;
+  border-radius: 99px;
+  background: var(--m-hi);
+}
+.ss-pois .og-micro {
+  font: 800 15px var(--f-text);
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--text);
+}
+.ss-poi {
+  border-radius: 6px;
+  font-weight: 600;
+}
+.ss-poi:hover {
+  background: var(--m-hover);
+}
+.ss-poi.on {
+  background: var(--m-hi);
+  color: var(--lime);
+}
+.ss-poi.on em {
+  color: var(--lime);
+}
+
+/* artist header */
+.ss-lhead {
+  position: relative;
+  isolation: isolate;
+  min-height: 340px;
+  align-content: end;
+  padding: 28px 28px 24px;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--m-card);
+}
+.ss-banner-img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  filter: saturate(1.05);
+}
+.ss-lhead::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(4, 5, 4, 0.15) 0%, rgba(4, 5, 4, 0.55) 45%, rgba(4, 5, 4, 0.96) 100%);
+}
+.ss-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.ss-verified svg {
+  width: 22px;
+  height: 22px;
+  color: #11160a;
+  fill: var(--lime);
+}
+.ss-lhead .og-display {
+  font-size: clamp(44px, 6vw, 96px);
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
+}
+.ss-funnel dd {
+  font: 600 13px var(--f-text);
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.72);
+}
+.ss-funnel dt {
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.ss-funnel .lime {
+  border-left-color: rgba(255, 255, 255, 0.2);
+}
+.ss-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+.ss-actions span {
+  display: grid;
+  min-width: 0;
+}
+.ss-actions b {
+  font-size: 16px;
+  font-weight: 700;
+}
+.ss-actions em {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ss-shelf-h {
+  margin: 0 0 16px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.ss-section.og-section-head {
+  font: 800 24px var(--f-text);
+  letter-spacing: -0.04em;
+}
+.ss-section .og-index {
+  display: none;
+}
+
+/* album cards */
+.ss-card {
+  border: 0;
+  border-radius: 10px;
+  background: var(--m-card);
+  transition: background var(--dur-2) var(--ease);
+}
+.ss-card:hover {
+  background: var(--m-hi);
+  transform: none;
+}
+.ss-card-img {
+  margin: 12px 12px 0;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.ss-card-body h3 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.ss-pills span {
+  border: 0;
+  border-radius: 99px;
+  background: var(--m-hi);
+}
+.ss-card:hover .ss-pills span {
+  background: #30352a;
+}
+.ss-from b {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.ss-card-go {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--text);
+  color: var(--ink);
+  font-weight: 700;
+}
+.ss-card:hover .ss-card-go {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+/* product page = album page */
+.ss-detail {
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #24301a 0, var(--m-card) 360px);
+}
+.ss-head {
+  align-items: end;
+  border-bottom: 0;
+}
+.ss-head-img {
+  border-radius: 6px;
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.7);
+}
+.ss-head h2.og-h1 {
+  font-size: clamp(30px, 3.6vw, 56px);
+}
+.ss-why-btn {
+  border-radius: 99px;
+  font-weight: 700;
+}
+.ss-back {
+  font-weight: 700;
+}
+.ss-sum {
+  transform: none;
+  border-radius: 10px;
+}
+
+@media (max-width: 899px) {
+  .ss-lhead {
+    min-height: 300px;
+    padding: 20px 16px 18px;
+  }
+  .ss-actions .m-play {
+    width: 48px;
+    height: 48px;
+  }
+}
+.ss-head h2.og-h1 {
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+}

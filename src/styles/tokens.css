@@ -39,7 +39,7 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
 
-  --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Figtree Variable', 'Figtree', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   color-scheme: dark;
 }

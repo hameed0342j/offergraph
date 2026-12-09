@@ -3,7 +3,7 @@
 // panel, so the page cannot drift from what was measured.
 import { useEffect, useState } from 'react'
 import { Coins, GitMerge, Layers, ListChecks, Scale, Timer } from 'lucide-react'
-import { BarRow, Panel, PanelHead } from '../ui/kit'
+import { BarRow, d, Panel, PanelHead } from '../ui/kit'
 import './realbench.css'
 
 interface ScaleRow {
@@ -75,6 +75,39 @@ const pct = (x: number | null | undefined, digits = 0) => (x === null || x === u
 const money = (x: number) => (x < 0.1 ? `$${x.toFixed(3)}` : x < 100 ? `$${x.toFixed(2)}` : `$${n(Math.round(x))}`)
 const PRICE = 'Gemini 3.5 Flash-Lite · standard'
 
+/** The chart: the four headline numbers, ranked like a top list. Read from the same files as the panels below. */
+function TopChart({ scale, cost, load, cat }: { scale: ScaleJson | null; cost: CostJson | null; load: LoadJson | null; cat: CatalogJson | null }) {
+  const last = scale?.results[scale.results.length - 1]
+  const casc = cost?.strategies.find((s) => s.id === 'cascade-real')?.costPer1000Records[PRICE]
+  const all = cost?.strategies.find((s) => s.id === 'llm-every-candidate')?.costPer1000Records[PRICE]
+  const search = load?.scenarios.find((s) => s.id === 'search')
+  const lf = cat?.likeForLike
+  const rows = [
+    { n: last ? `${(last.ms.matchTotal / 1000).toFixed(1)} s` : '—', t: last ? `to match ${big(last.records)} records` : 'to match the largest run', s: last ? `B³ F1 ${last.bcubed.f1.toFixed(3)} · one thread` : '', tag: 'bench:scale' },
+    { n: casc !== undefined ? money(casc) : '—', t: 'LLM cost per 1,000 records', s: all !== undefined ? `vs ${money(all)} sending every candidate pair` : '', tag: 'bench:cost' },
+    { n: search ? `${search.p95} ms` : '—', t: 'p95 attraction search', s: search ? `${search.supplierCallsPerRequest} supplier calls per request` : '', tag: 'bench:load' },
+    { n: pct(lf?.medianSavingCheapestVsMedianOffer), t: 'median saving, identical offers only', s: lf ? `${pct(lf.pairShareGapAtLeast10pct)} of seller pairs differ by 10% or more` : '', tag: 'build:catalog' },
+  ]
+  return (
+    <section className="rb-chart" aria-label="Headline numbers">
+      <h2>Top numbers this round</h2>
+      <ol>
+        {rows.map((r, i) => (
+          <li key={r.tag + i} className="a-blur" style={d(120 + i * 70)}>
+            <span className="rb-rank">{i + 1}</span>
+            <div>
+              <b>{r.n}</b>
+              <span>{r.t}</span>
+              {r.s && <em>{r.s}</em>}
+            </div>
+            <code>{r.tag}</code>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 export function RealBench() {
   const scale = useJson<ScaleJson>('/bench/scale.json')
   const cat = useJson<CatalogJson>('/bench/catalog.json')
@@ -84,6 +117,7 @@ export function RealBench() {
 
   return (
     <div className="rb">
+      <TopChart scale={scale} cost={cost} load={load} cat={cat} />
       <div className="rb-row">
         <Panel delay={120} className="rb-scale">
           <PanelHead icon={<Scale />} title="Scale: blocking instead of all pairs" action={<code>bench:scale</code>} />

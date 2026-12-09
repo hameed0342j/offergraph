@@ -238,6 +238,7 @@ export function LiveView() {
         ) : (
           out && (
             <>
+              <h2 className="live-h">Ranked for your request</h2>
               <ol className="live-grid">
                 {out.ranked.slice(0, 18).map((x, i) => (
                   <Card key={x.p.code} x={x} i={i} party={party} />
