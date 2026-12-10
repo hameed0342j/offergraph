@@ -1166,3 +1166,362 @@
     transition: none;
   }
 }
+
+/* ================================================================ header: poster type + the reel on a screen */
+.sp-hero {
+  padding: 112px 0 56px;
+  background: var(--ink);
+  overflow: hidden;
+}
+/* the same reel, blurred huge behind everything: the header takes its colours from the video */
+.sp-glow {
+  position: absolute;
+  inset: -10%;
+  z-index: -1;
+  overflow: hidden;
+}
+.sp-glow video,
+.sp-glow img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(70px) saturate(1.5);
+  opacity: 0.45;
+  transform: scale(1.15);
+}
+.sp-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 70% at 20% 45%, rgba(11, 12, 10, 0.7), transparent 70%),
+    linear-gradient(180deg, rgba(11, 12, 10, 0.2) 0%, rgba(11, 12, 10, 0) 50%, var(--ink) 98%);
+}
+.sp-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+}
+.sp-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+  font-weight: 700;
+}
+.sp-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 0 rgba(222, 255, 71, 0.6);
+  animation: sp-ping 1.8s ease-out infinite;
+}
+@keyframes sp-ping {
+  to {
+    box-shadow: 0 0 0 10px rgba(222, 255, 71, 0);
+  }
+}
+/* poster headline, the same condensed type as the reel */
+.sp-h1.sp-poster {
+  margin: 20px 0 0;
+  font-family: var(--f-poster, 'Archivo Variable', sans-serif);
+  font-weight: 900;
+  font-stretch: 68%;
+  text-transform: uppercase;
+  font-size: clamp(52px, 5.5vw, 104px);
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+}
+.sp-poster .sp-line {
+  display: block;
+}
+.sp-box {
+  display: inline-block;
+  padding: 0 0.1em;
+  margin-right: 0.04em;
+  border-radius: 0.08em;
+  background: var(--paper);
+  color: var(--ink);
+  transform: rotate(-2deg);
+}
+.sp-poster .lime {
+  color: var(--lime);
+  text-shadow: 0 0 40px rgba(222, 255, 71, 0.35);
+}
+.sp-serif {
+  margin: 18px 0 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(19px, 1.7vw, 26px);
+  line-height: 1.25;
+  color: var(--paper);
+}
+.sp-hero .sp-desc {
+  max-width: 560px;
+  margin-top: 14px;
+  color: var(--text-2);
+}
+.sp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.sp-chips > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 13px;
+  color: var(--text-2);
+}
+.sp-chips > span::before {
+  display: none;
+}
+.sp-chips > span b {
+  color: var(--text);
+  font-weight: 800;
+}
+.sp-chips .sp-chip-v {
+  background: transparent;
+  padding-left: 0;
+}
+.sp-chips .hot {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.sp-chips .hot b {
+  color: var(--lime-ink);
+}
+.sp-hero .sp-actions {
+  margin-top: 28px;
+  padding: 0;
+}
+
+/* the screen: the reel shown in full, like a music video on a stage */
+.sp-stage {
+  position: relative;
+  padding: 0 0 36px 36px;
+}
+.sp-screen {
+  position: relative;
+  margin: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 90px -20px rgba(0, 0, 0, 0.9), 0 0 120px -30px rgba(222, 255, 71, 0.55);
+  transform: perspective(1600px) rotateY(-7deg) rotateX(2deg);
+  transform-origin: left center;
+  transition: transform 600ms var(--ease);
+}
+.sp-stage:hover .sp-screen {
+  transform: none;
+}
+.sp-screen video,
+.sp-screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sp-screen-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 14px 12px 10px;
+  border-radius: 14px;
+  background: rgba(11, 12, 10, 0.72);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 250ms var(--ease), translate 250ms var(--ease);
+}
+.sp-stage:hover .sp-screen-bar,
+.sp-screen:focus-within .sp-screen-bar {
+  opacity: 1;
+  translate: 0 0;
+}
+.sp-screen-btn {
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.sp-screen-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+.sp-screen-t {
+  display: grid;
+  min-width: 0;
+}
+.sp-screen-t b {
+  font-size: 14px;
+  font-weight: 800;
+}
+.sp-screen-t em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-screen-prog {
+  grid-column: 2;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.sp-screen-prog span {
+  display: block;
+  height: 100%;
+  background: var(--lime);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 260ms linear;
+}
+/* the 110 -> 1 cover becomes a sticker on the screen's corner */
+.sp-stage .sp-cover {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  width: clamp(110px, 8.5vw, 140px);
+  transform: rotate(-6deg);
+  box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.8);
+}
+/* sticker-sized cover: everything inside scales with its width */
+.sp-stage .sp-cover {
+  container-type: inline-size;
+  padding: 0;
+}
+.sp-stage .sp-cover > * {
+  margin-inline: 9cqi;
+}
+.sp-stage .sp-cover > :first-child {
+  margin-top: 9cqi;
+}
+.sp-stage .sp-cover > :last-child {
+  margin-bottom: 9cqi;
+}
+.sp-stage .sp-cover-k,
+.sp-stage .sp-cover-f {
+  font-size: 6.4cqi;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.sp-stage .sp-cover-big {
+  gap: 5cqi;
+  padding-bottom: 5cqi;
+}
+.sp-stage .sp-cover-big s {
+  font-size: 22cqi;
+  text-decoration-thickness: 2px;
+}
+.sp-stage .sp-cover-big b {
+  font-size: 66cqi;
+}
+
+@media (max-width: 1000px) {
+  .sp-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .sp-stage {
+    max-width: 640px;
+  }
+  .sp-screen {
+    transform: none;
+  }
+}
+@media (max-width: 899px) {
+  .sp-hero {
+    padding-top: 40px;
+  }
+}
+@media (max-width: 700px) {
+  .sp-hero {
+    padding: 28px 0 40px;
+  }
+  .sp-h1.sp-poster {
+    font-size: clamp(48px, 15vw, 72px);
+  }
+  .sp-stage {
+    order: -1;
+    width: min(46vw, 200px);
+    margin: 0 auto;
+    padding: 0 0 18px 18px;
+  }
+  .sp-screen {
+    aspect-ratio: 9 / 16;
+    border-radius: 18px;
+  }
+  .sp-screen-bar {
+    opacity: 1;
+    translate: 0 0;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 8px;
+  }
+  .sp-screen-t em {
+    display: none;
+  }
+  .sp-stage .sp-cover {
+    left: auto;
+    right: -70px;
+    bottom: 40px;
+    width: 92px;
+    transform: rotate(7deg);
+  }
+  .sp-screen-t {
+    display: none;
+  }
+  .sp-screen-bar {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .sp-screen-btn {
+    grid-row: auto;
+    width: 30px;
+    height: 30px;
+  }
+  .sp-screen-prog {
+    grid-column: 2;
+  }
+}
+@media (hover: none) {
+  .sp-screen-bar {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-live-dot {
+    animation: none;
+  }
+  .sp-screen,
+  .sp-screen-bar,
+  .sp-screen-prog span {
+    transition: none;
+  }
+}

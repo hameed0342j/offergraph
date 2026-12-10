@@ -8,7 +8,7 @@
 // Every number is read from /api/sightseeing (the live catalog) or public/bench/*.json (the benchmark
 // scripts), never typed in by hand.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Play } from 'lucide-react'
+import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import type { CatalogProduct, CatalogSummary, CatalogVariant } from '../engine/match/catalog'
 import { fetchMeta, fetchPoi, fetchProduct, type CatalogMeta } from '../lib/sightseeing'
 import { go, type Page } from '../shell/route'
@@ -119,63 +119,192 @@ export function HomeView() {
 
 /* ------------------------------------------------------------------ hero: playlist header */
 
+/** shared playback state for the reel: phones get the vertical cut; reduced motion or data saver get the still */
+function useReelEnv() {
+  const [env] = useState(() => {
+    if (typeof window === 'undefined') return { tall: false, still: true }
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    return {
+      tall: window.matchMedia('(max-width: 700px)').matches,
+      still: window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!conn?.saveData,
+    }
+  })
+  return env
+}
+
+/** the OfferGraph reel (motion/reel.html) on a screen in the header, with its own glow behind the page.
+ *  Play/pause and a progress bar; pauses itself while the header is off screen. */
+function useHeroReel() {
+  const env = useReelEnv()
+  const ref = useRef<HTMLVideoElement>(null)
+  const glow = useRef<HTMLVideoElement>(null)
+  const bar = useRef<HTMLSpanElement>(null)
+  const [paused, setPaused] = useState(false)
+  const user = useRef(false) // true once the visitor pauses: scrolling back does not restart it
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    const tick = () => {
+      if (bar.current && v.duration) bar.current.style.transform = `scaleX(${v.currentTime / v.duration})`
+      if (glow.current && Math.abs(glow.current.currentTime - v.currentTime) > 0.3) glow.current.currentTime = v.currentTime
+    }
+    v.addEventListener('timeupdate', tick)
+    const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !user.current) {
+        v.play().catch(() => {})
+        glow.current?.play().catch(() => {})
+      } else if (!e.isIntersecting) {
+        v.pause()
+        glow.current?.pause()
+      }
+    }, { threshold: 0.05 })
+    io?.observe(v)
+    return () => {
+      v.removeEventListener('timeupdate', tick)
+      io?.disconnect()
+    }
+  }, [])
+  const toggle = () => {
+    const v = ref.current
+    if (!v) return
+    if (v.paused) {
+      user.current = false
+      v.play().catch(() => {})
+      glow.current?.play().catch(() => {})
+    } else {
+      user.current = true
+      v.pause()
+      glow.current?.pause()
+    }
+  }
+  const src = env.tall ? '/media/reel-9x16.mp4' : '/media/reel-16x9.mp4'
+  const poster = env.tall ? '/media/reel-poster-9x16.jpg' : '/media/reel-poster.jpg'
+  return {
+    glow: (
+      <div className="sp-glow" aria-hidden>
+        {env.still || env.tall ? <img src={poster} alt="" /> : <video ref={glow} src={src} muted loop playsInline autoPlay preload="auto" />}
+      </div>
+    ),
+    screen: (
+      <figure className="sp-screen">
+        {env.still ? (
+          <img src={poster} alt="OfferGraph in 13 seconds: 110 listings, one product, honest prices" />
+        ) : (
+          <video
+            ref={ref}
+            src={src}
+            poster={poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-label="OfferGraph in 13 seconds: 110 listings, one product, honest prices"
+            onPlay={() => setPaused(false)}
+            onPause={() => setPaused(true)}
+          />
+        )}
+        <figcaption className="sp-screen-bar">
+          {!env.still && (
+            <button className="sp-screen-btn" onClick={toggle} aria-label={paused ? 'Play the reel' : 'Pause the reel'}>
+              {paused ? <Play /> : <Pause />}
+            </button>
+          )}
+          <span className="sp-screen-t">
+            <b>OfferGraph, in 13 seconds</b>
+            <em>Every number from the live catalog and the benchmarks</em>
+          </span>
+          {!env.still && (
+            <span className="sp-screen-prog">
+              <span ref={bar} />
+            </span>
+          )}
+        </figcaption>
+      </figure>
+    ),
+  }
+}
+
 function Hero({ meta, error }: { meta: CatalogMeta | null; error: string | null }) {
   const lf = meta?.likeForLike
+  const reel = useHeroReel()
   return (
     <header className="sp-hero og-grain">
-      <div className="sp-hero-in og-wrap">
-        <div className="sp-cover" aria-hidden>
-          <span className="sp-cover-k">OfferGraph · Dubai</span>
-          <span className="sp-cover-big">
-            <s>110</s>
-            <b>1</b>
-          </span>
-          <span className="sp-cover-f">listings → product</span>
-        </div>
+      {reel.glow}
+      <div className="sp-hero-grid og-wrap">
         <div className="sp-hero-copy">
-          <span className="sp-kind">Multi-supplier catalog · VoyageHack 4.0 · TBO</span>
-          <h1 className="sp-h1">
+          <span className="sp-kind">
+            <i className="sp-live-dot" />
+            Multi-supplier catalog · VoyageHack 4.0 · TBO
+          </span>
+          <h1 className="sp-h1 sp-poster">
             <span className="sp-line" style={{ ['--d' as string]: '60ms' }}>
               Every seller.
             </span>
             <span className="sp-line" style={{ ['--d' as string]: '160ms' }}>
-              One product.
+              <span className="sp-box">One</span> product.
             </span>
             <span className="sp-line lime" style={{ ['--d' as string]: '260ms' }}>
               Honest prices.
             </span>
           </h1>
+          <p className="sp-serif">the same Burj Khalifa ticket, from 110 listings to one product.</p>
           <p className="sp-desc">
             TBO gets the same Burj Khalifa ticket from dozens of suppliers, under different names, prices and inclusions. OfferGraph groups every listing into one product, splits it by what is really included, and compares prices only between identical offers.
           </p>
-          <p className="sp-meta">
-            <BadgeCheck className="sp-verified" />
-            <b>Real Viator data</b>
+          <p className="sp-meta sp-chips">
+            <span className="sp-chip-v">
+              <BadgeCheck className="sp-verified" />
+              <b>Real Viator data</b>
+            </span>
             {meta ? (
               <>
-                <span>{fmt(meta.listings)} listings</span>
-                <span>{fmt(meta.operators)} sellers</span>
-                <span>{fmt(meta.products)} products</span>
-                <span>{fmt(meta.variants)} variants</span>
-                {lf && <span className="hot">{pct(lf.medianSavingCheapestVsMedianOffer)} median saving</span>}
+                <span>
+                  <b>{fmt(meta.listings)}</b> listings
+                </span>
+                <span>
+                  <b>{fmt(meta.operators)}</b> sellers
+                </span>
+                <span>
+                  <b>{fmt(meta.products)}</b> products
+                </span>
+                <span>
+                  <b>{fmt(meta.variants)}</b> variants
+                </span>
+                {lf && (
+                  <span className="hot">
+                    <b>{pct(lf.medianSavingCheapestVsMedianOffer)}</b> median saving
+                  </span>
+                )}
               </>
             ) : (
               <span>{error ? `Catalog unavailable: ${error}` : 'Loading the catalog…'}</span>
             )}
           </p>
+          <div className="sp-actions">
+            <button className="sp-play" onClick={() => go('sightseeing')} aria-label="Open the Dubai catalog">
+              <Play />
+            </button>
+            <span className="sp-play-label">Open the Dubai catalog</span>
+            <button className="sp-pill" onClick={() => go('benchmark')}>
+              See the proof
+            </button>
+            <button className="sp-pill ghost" onClick={() => go('live')}>
+              Live India
+            </button>
+          </div>
         </div>
-      </div>
-      <div className="sp-actions og-wrap">
-        <button className="sp-play" onClick={() => go('sightseeing')} aria-label="Open the Dubai catalog">
-          <Play />
-        </button>
-        <span className="sp-play-label">Open the Dubai catalog</span>
-        <button className="sp-pill" onClick={() => go('benchmark')}>
-          See the proof
-        </button>
-        <button className="sp-pill ghost" onClick={() => go('live')}>
-          Live India
-        </button>
+        <div className="sp-stage">
+          {reel.screen}
+          <div className="sp-cover" aria-hidden>
+            <span className="sp-cover-k">OfferGraph · Dubai</span>
+            <span className="sp-cover-big">
+              <s>110</s>
+              <b>1</b>
+            </span>
+            <span className="sp-cover-f">listings → product</span>
+          </div>
+        </div>
       </div>
     </header>
   )
