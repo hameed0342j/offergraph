@@ -1,0 +1,62 @@
+{
+ "generatedAt": "2026-12-05T04:19:35.234Z",
+ "base": "https://offergraph-ecru.vercel.app",
+ "client": "single client in India (same region as the bom1 functions); latency includes the network round trip",
+ "scenarios": [
+  {
+   "id": "search",
+   "label": "Search: attraction listing",
+   "requests": 120,
+   "errors": 0,
+   "p50": 57,
+   "p95": 148,
+   "supplierCallsPerRequest": 0,
+   "cacheHitRate": 0.9333333333333333,
+   "denied": 0
+  },
+  {
+   "id": "product",
+   "label": "Product page",
+   "requests": 120,
+   "errors": 0,
+   "p50": 54,
+   "p95": 78,
+   "supplierCallsPerRequest": 0,
+   "cacheHitRate": 1,
+   "denied": 0
+  },
+  {
+   "id": "price-cache",
+   "label": "Price check, cache on",
+   "requests": 120,
+   "errors": 0,
+   "p50": 82,
+   "p95": 171,
+   "supplierCallsPerRequest": 0.08,
+   "cacheHitRate": 0.9911816578483245,
+   "denied": 0
+  },
+  {
+   "id": "price-nocache",
+   "label": "Price check, cache off",
+   "requests": 18,
+   "errors": 0,
+   "p50": 369,
+   "p95": 1007,
+   "supplierCallsPerRequest": 3.11,
+   "cacheHitRate": 0.19745222929936307,
+   "denied": 70
+  },
+  {
+   "id": "burst",
+   "label": "10 identical at once, cache off",
+   "requests": 10,
+   "errors": 0,
+   "p50": 316,
+   "p95": 964,
+   "supplierCallsPerRequest": 0.3,
+   "cacheHitRate": 0.8181818181818182,
+   "denied": 17
+  }
+ ]
+}

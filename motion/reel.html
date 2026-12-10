@@ -1,0 +1,529 @@
+<!doctype html>
+<!--
+  OfferGraph, 13.5 s motion reel. Original piece: our palette, our type, our story.
+  Every number is the one the app shows (read from the running app on 10 Dec 2026):
+    Dubai catalog: 110 listings of one Burj Khalifa product; 12 sellers of "Levels 124-125, no transfer",
+      cheapest identical $58.49, dearest $165; 21% median saving; 75% of seller pairs differ by 10%+
+    Singapore demo: 217 candidate offers -> 208 -> 73 -> 39 -> 16; ranked list as on #/offers
+    Proof: 1M records matched in 37.7 s (B3 F1 0.973), $0.033 per 1,000 records, 148 ms p95
+  Open in a browser to preview (loops). render.mjs steps window.render(t) frame by frame.
+  ?w=1920&h=1080 (desktop) or ?w=1080&h=1920 (phone).
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<title>OfferGraph reel</title>
+<style>
+  @font-face { font-family: 'Arch'; src: url('../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: 'Fig'; src: url('../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 300 900; }
+  @font-face { font-family: 'Mono'; src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 800; }
+  :root { --ink: #0b0c0a; --paper: #f2f0e8; --lime: #deff47; --coral: #ff5a36; --blue: #3a5bff; --mid: #23271e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; overflow: hidden; }
+  #stage { position: relative; overflow: hidden; background: var(--ink); font-family: 'Fig', sans-serif; color: var(--paper); }
+  .scene { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .bg-ink { background: var(--ink); color: var(--paper); }
+  .bg-paper { background: var(--paper); color: var(--ink); }
+  .bg-lime { background: var(--lime); color: var(--ink); }
+  .bg-coral { background: var(--coral); color: var(--ink); }
+  /* dotted grid like a drafting sheet */
+  .grid::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(currentColor 1px, transparent 1.4px); background-size: calc(var(--u) * 4) calc(var(--u) * 4); opacity: .09; }
+  .txt { position: absolute; z-index: 3; }
+  .obj { position: absolute; z-index: 2; }
+  .L .txt { left: 6%; top: 50%; transform: translateY(-50%); width: 52%; }
+  .L .obj { right: 4%; top: 9%; bottom: 11%; width: 44%; }
+  .P .txt { left: 7%; right: 7%; top: 10%; }
+  .P .obj { left: 6%; right: 6%; top: 39%; bottom: 9%; }
+  .big { font-family: 'Arch'; font-weight: 900; font-stretch: 62%; text-transform: uppercase; line-height: .84; font-size: calc(var(--u) * 17.5); letter-spacing: -.01em; }
+  .P .big { font-size: calc(var(--u) * 17); }
+  .big .ln { display: block; overflow: hidden; padding-bottom: .04em; }
+  .big .ln > span { display: inline-block; will-change: transform; }
+  .it { margin-top: calc(var(--u) * 2.2); font-family: Georgia, serif; font-style: italic; font-size: calc(var(--u) * 4.1); line-height: 1.15; }
+  .mono { font-family: 'Mono'; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+  .accent-l { color: var(--lime); } .accent-c { color: var(--coral); }
+  /* HUD */
+  #hud { position: absolute; inset: 0; z-index: 20; pointer-events: none; font-family: 'Mono'; font-weight: 600; font-size: calc(var(--u) * 1.15); letter-spacing: .1em; text-transform: uppercase; }
+  #hud > * { position: absolute; }
+  #fig { left: 3%; top: 3.2%; }
+  #fig b { font-weight: 800; }
+  #plus { right: 3%; top: 2.6%; font-size: calc(var(--u) * 2.4); font-weight: 400; }
+  #hl { left: 3%; bottom: 3.6%; }
+  #hr { right: 3%; bottom: 3.6%; }
+  #prog { left: 50%; bottom: 3.9%; width: 18%; height: 2px; transform: translateX(-50%); background: currentColor; opacity: .25; }
+  #progOn { left: 41%; bottom: 3.9%; height: 2px; width: 3%; background: currentColor; }
+  #rule { left: 3%; right: 3%; bottom: 7%; height: 1px; background: currentColor; opacity: .14; }
+  /* listing tickets */
+  .tk { position: absolute; width: calc(var(--u) * 34); padding: calc(var(--u) * 1.3) calc(var(--u) * 10) calc(var(--u) * 1.3) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1); background: var(--mid); color: var(--paper); box-shadow: 0 calc(var(--u) * 1.6) calc(var(--u) * 4) rgba(0,0,0,.45); }
+  .tk b { display: block; font-size: calc(var(--u) * 2); font-weight: 800; line-height: 1.1; }
+  .tk i { display: block; margin-top: calc(var(--u) * .5); font-style: normal; font-size: calc(var(--u) * 1.35); opacity: .6; }
+  .tk em { position: absolute; right: calc(var(--u) * 1.6); top: calc(var(--u) * 1.3); font-style: normal; font-weight: 900; font-size: calc(var(--u) * 2); color: var(--lime); }
+  .more { position: absolute; padding: calc(var(--u) * .8) calc(var(--u) * 1.8); border-radius: 99px; background: var(--lime); color: var(--ink); font-weight: 900; font-size: calc(var(--u) * 2.2); }
+  /* iso stack */
+  .iso { position: absolute; left: 50%; top: 52%; width: 0; height: 0; transform-style: preserve-3d; }
+  .slab { position: absolute; width: calc(var(--u) * 34); height: calc(var(--u) * 22); left: calc(var(--u) * -17); top: calc(var(--u) * -11); border-radius: calc(var(--u) * 1.4); background: var(--ink); border: 2px solid var(--ink); transform-style: preserve-3d; }
+  .slab.top { background: #fff; padding: calc(var(--u) * 2); color: var(--ink); }
+  .slab.top b { display: block; font-family: 'Arch'; font-stretch: 70%; font-weight: 900; font-size: calc(var(--u) * 4.2); text-transform: uppercase; line-height: .9; }
+  .slab.top i { display: block; margin-top: calc(var(--u) * 1); font-style: normal; font-size: calc(var(--u) * 1.6); opacity: .6; }
+  .slab.top .tag { position: absolute; left: calc(var(--u) * 2); bottom: calc(var(--u) * 2); padding: calc(var(--u) * .5) calc(var(--u) * 1.2); border-radius: 99px; background: var(--lime); font-weight: 800; font-size: calc(var(--u) * 1.5); }
+  .slab.c1 { background: var(--lime); } .slab.c2 { background: var(--coral); } .slab.c3 { background: var(--blue); }
+  /* the node: OfferGraph's recurring object, a glossy graph node with orbiting satellites */
+  .orb { position: absolute; width: calc(var(--u) * 16); height: calc(var(--u) * 16); border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #fff 0 4%, rgba(255,255,255,.65) 7%, transparent 22%),
+      radial-gradient(circle at 50% 78%, #f4ff9a 0, var(--lime) 28%, #7c9a12 58%, #1a2208 78%),
+      #111;
+    box-shadow: inset calc(var(--u) * -1.6) calc(var(--u) * -2) calc(var(--u) * 3) rgba(0,0,0,.55), inset calc(var(--u) * .8) calc(var(--u) * .8) calc(var(--u) * 1.6) rgba(255,255,255,.35), 0 calc(var(--u) * 3) calc(var(--u) * 6) rgba(0,0,0,.35); }
+  .orb::after { content: ''; position: absolute; left: 18%; top: 50%; width: 64%; height: 2px; background: rgba(255,255,255,.35); border-radius: 2px; transform: translateY(-50%) scaleY(.6); filter: blur(1px); }
+  /* rows (tracklist) */
+  .rows { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 1); }
+  .row { position: relative; display: grid; grid-template-columns: calc(var(--u) * 3.5) calc(var(--u) * 6.5) 1fr auto; align-items: center; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 1.1) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1); background: rgba(11,12,10,.06); }
+  .bg-ink .row { background: rgba(255,255,255,.05); }
+  .row .n { font-weight: 800; font-size: calc(var(--u) * 2); text-align: center; opacity: .55; }
+  .row .sq { width: calc(var(--u) * 6.5); height: calc(var(--u) * 6.5); border-radius: calc(var(--u) * .7); display: grid; place-items: center; font-family: 'Arch'; font-stretch: 70%; font-weight: 900; font-size: calc(var(--u) * 2.6); }
+  .row .t b { display: block; font-size: calc(var(--u) * 2.4); font-weight: 800; line-height: 1.1; }
+  .row .t i { display: block; font-style: normal; font-size: calc(var(--u) * 1.5); opacity: .6; margin-top: calc(var(--u) * .3); }
+  .row .p { text-align: right; font-weight: 900; font-size: calc(var(--u) * 2.6); }
+  .row .p small { display: block; font-size: calc(var(--u) * 1.35); font-weight: 700; opacity: .65; }
+  .row .strike { position: absolute; left: calc(var(--u) * 6); right: calc(var(--u) * 1.4); top: 50%; height: calc(var(--u) * .45); background: var(--coral); transform-origin: left; }
+  .row .flag { position: absolute; right: calc(var(--u) * 12); top: 50%; transform: translateY(-50%); padding: calc(var(--u) * .4) calc(var(--u) * 1); border-radius: 99px; font-weight: 800; font-size: calc(var(--u) * 1.35); background: var(--coral); color: #fff; }
+  .L #s3rows { justify-content: flex-end; }
+  .stamp { position: absolute; z-index: 2; padding: calc(var(--u) * 1.2) calc(var(--u) * 2); border: calc(var(--u) * .45) solid var(--ink); border-radius: calc(var(--u) * 1.2); background: var(--paper); color: var(--ink); text-align: center; box-shadow: calc(var(--u) * .8) calc(var(--u) * .8) 0 var(--ink); }
+  .stamp b { display: block; font-family: 'Arch'; font-stretch: 62%; font-weight: 900; font-size: calc(var(--u) * 7); line-height: .9; }
+  .stamp i { display: block; font-style: normal; font-weight: 800; font-size: calc(var(--u) * 1.5); text-transform: uppercase; letter-spacing: .06em; }
+  .eq { display: inline-flex; align-items: flex-end; gap: 3px; height: calc(var(--u) * 2.2); }
+  .eq i { width: calc(var(--u) * .5); background: currentColor; border-radius: 1px; }
+  /* vinyl */
+  .vinyl { position: absolute; border-radius: 50%; background:
+      radial-gradient(circle, transparent 0 31%, #000 31.3% 32%, transparent 32.3%),
+      repeating-radial-gradient(circle, #121212 0 2px, #1c1c1c 2px 4px),
+      #111; box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 8) rgba(0,0,0,.6); }
+  .vinyl .sheen { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 8%, rgba(255,255,255,.13) 12%, transparent 18% 58%, rgba(255,255,255,.1) 62%, transparent 68%); }
+  .vinyl .label { position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--lime); display: grid; place-items: center; }
+  .vinyl .label svg { width: 46%; }
+  .vinyl .hole { position: absolute; left: 50%; top: 50%; width: 3%; height: 3%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--ink); }
+  .arm { position: absolute; width: calc(var(--u) * 1.2); background: #d9d9d4; border-radius: 99px; transform-origin: 50% 0; }
+  .arm::after { content: ''; position: absolute; left: 50%; bottom: calc(var(--u) * -2.6); width: calc(var(--u) * 3.2); height: calc(var(--u) * 4.4); transform: translateX(-50%); border-radius: calc(var(--u) * .6); background: var(--lime); }
+  .arm::before { content: ''; position: absolute; left: 50%; top: calc(var(--u) * -2.2); width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); transform: translateX(-50%); border-radius: 50%; background: #d9d9d4; border: calc(var(--u) * .6) solid var(--ink); }
+  /* funnel */
+  .fn { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 1.6); }
+  .fn .f { position: relative; height: calc(var(--u) * 6.4); }
+  .fn .f .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: calc(var(--u) * .8); background: #3b4031; transform-origin: left; }
+  .fn .f.last .bar { background: var(--lime); }
+  .fn .f > span { position: absolute; left: calc(var(--u) * 1.8); top: 50%; transform: translateY(-50%); font-weight: 800; font-size: calc(var(--u) * 2.2); color: var(--paper); white-space: nowrap; }
+  .fn .f.last > span { color: var(--ink); }
+  .fn .f em { position: absolute; right: calc(var(--u) * 1.8); top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 900; font-size: calc(var(--u) * 3); }
+  .fn .f.last em { color: var(--ink); }
+  .fn .f .kind { position: static; transform: none; margin-left: calc(var(--u) * 1); font-family: 'Mono'; font-size: calc(var(--u) * 1.1); opacity: .6; }
+  /* network */
+  .net { position: absolute; inset: 0; }
+  .net svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .chip { position: absolute; padding: calc(var(--u) * 1) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1); background: var(--paper); color: var(--ink); white-space: nowrap; box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0,0,0,.5); }
+  .chip b { display: block; font-family: 'Arch'; font-stretch: 62%; font-weight: 900; font-size: calc(var(--u) * 4.6); line-height: .9; }
+  .chip i { display: block; font-style: normal; font-weight: 700; font-size: calc(var(--u) * 1.3); opacity: .65; }
+  .chip.l { background: var(--lime); }
+  /* slam words */
+  .slam { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  .slam .big { font-size: calc(var(--u) * 21); }
+  .P .slam .big { font-size: calc(var(--u) * 19); }
+  /* logo */
+  .logo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .logo svg { width: calc(var(--u) * 20); height: calc(var(--u) * 20); overflow: visible; }
+  .logo .word { margin-top: calc(var(--u) * 2.4); display: flex; overflow: hidden; font-family: 'Arch'; font-weight: 900; font-stretch: 100%; font-size: calc(var(--u) * 8.4); letter-spacing: .02em; line-height: 1; }
+  .logo .word span { display: inline-block; }
+  .logo .it { margin-top: calc(var(--u) * 1.4); }
+  .P .logo svg { width: calc(var(--u) * 28); height: calc(var(--u) * 28); }
+  .P .logo .word { font-size: calc(var(--u) * 10.5); }
+  .logo .mono { margin-top: calc(var(--u) * 3); font-size: calc(var(--u) * 1.4); opacity: .6; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- 01 problem -->
+  <section class="scene bg-ink grid" id="s1">
+    <div class="obj" id="s1obj"></div>
+    <div class="txt">
+      <div class="big"><span class="ln"><span id="s1n" class="accent-l">110</span></span><span class="ln"><span>Listings.</span></span></div>
+      <p class="it">for one Burj Khalifa ticket.</p>
+    </div>
+  </section>
+  <!-- 02 one product -->
+  <section class="scene bg-paper grid" id="s2">
+    <div class="obj" id="s2obj" style="perspective: 2400px"><div class="iso" id="s2iso"></div></div>
+    <div class="txt">
+      <div class="big"><span class="ln"><span>One</span></span><span class="ln"><span>Product.</span></span></div>
+      <p class="it">every seller, grouped by what is really included.</p>
+    </div>
+  </section>
+  <!-- 03 like for like -->
+  <section class="scene bg-lime" id="s3">
+    <div class="obj" id="s3obj"><div class="rows" id="s3rows"></div></div>
+    <div class="txt">
+      <div class="big"><span class="ln"><span>Like</span></span><span class="ln"><span>for like.</span></span></div>
+      <p class="it">only identical offers compete on price.</p>
+    </div>
+  </section>
+  <!-- 04 saving -->
+  <section class="scene bg-ink" id="s4">
+    <div class="obj" id="s4obj"></div>
+    <div class="txt">
+      <div class="big" style="font-size: calc(var(--u) * 27)"><span class="ln"><span id="s4n" class="accent-l">21%</span></span></div>
+      <div class="big" style="font-size: calc(var(--u) * 9)"><span class="ln"><span>Median saving.</span></span></div>
+      <p class="it">and 75% of seller pairs differ by 10% or more.</p>
+    </div>
+  </section>
+  <!-- 05 ranked -->
+  <section class="scene bg-paper grid" id="s5">
+    <div class="obj" id="s5obj"><div class="rows" id="s5rows"></div></div>
+    <div class="txt">
+      <div class="big"><span class="ln"><span>Ranked</span></span><span class="ln"><span class="accent-c">for you.</span></span></div>
+      <p class="it">a family of four, a day out in Singapore.</p>
+    </div>
+  </section>
+  <!-- 06 filtered -->
+  <section class="scene bg-ink grid" id="s6">
+    <div class="obj" id="s6obj"><div class="fn" id="s6fn"></div></div>
+    <div class="txt">
+      <div class="big"><span class="ln"><span>217 offers</span></span><span class="ln"><span>to <span id="s6n" class="accent-l">217</span>.</span></span></div>
+      <p class="it">must-haves first, then what you would like.</p>
+    </div>
+  </section>
+  <!-- 07 matched at scale -->
+  <section class="scene bg-ink grid" id="s7">
+    <div class="obj" id="s7obj"><div class="net" id="s7net"></div></div>
+    <div class="txt">
+      <div class="big"><span class="ln"><span>1M records.</span></span><span class="ln"><span class="accent-l" id="s7n">37.7 s.</span></span></div>
+      <p class="it">matched on one laptop thread.</p>
+    </div>
+  </section>
+  <!-- 08 three words -->
+  <section class="scene bg-ink" id="s8a"><div class="slam"><div class="big"><span class="ln"><span>Every</span></span><span class="ln"><span>seller.</span></span></div></div></section>
+  <section class="scene bg-lime" id="s8b"><div class="slam"><div class="big"><span class="ln"><span>One</span></span><span class="ln"><span>product.</span></span></div></div></section>
+  <section class="scene bg-coral" id="s8c"><div class="slam"><div class="big"><span class="ln"><span>Honest</span></span><span class="ln"><span>prices.</span></span></div></div></section>
+  <!-- 09 logo -->
+  <section class="scene bg-paper grid" id="s9">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" id="mark">
+        <path id="m1" d="M6 7 12 18" stroke="#0b0c0a" stroke-width="1.6" fill="none" stroke-linecap="round" />
+        <path id="m2" d="M18 6 12 18" stroke="#0b0c0a" stroke-width="1.6" fill="none" stroke-linecap="round" />
+        <path id="m3" d="M6 7h12" stroke="#0b0c0a" stroke-width="1.6" fill="none" stroke-linecap="round" />
+        <circle id="c1" cx="6" cy="7" r="2.6" fill="#0b0c0a" />
+        <circle id="c2" cx="18" cy="6" r="2.6" fill="#0b0c0a" />
+        <circle id="c3" cx="12" cy="18" r="3.2" fill="#deff47" stroke="#0b0c0a" stroke-width="1.2" />
+      </svg>
+      <div class="word" id="word"></div>
+      <p class="it" id="tag">Every offer, compared.</p>
+      <p class="mono" id="foot">VoyageHack 4.0 · TBO · Team Zenithly</p>
+    </div>
+  </section>
+
+  <div id="hud">
+    <div id="fig"></div><div id="plus">+</div><div id="rule"></div>
+    <div id="hl"></div><div id="hr">OfferGraph — multi-supplier sightseeing</div>
+    <div id="prog"></div><div id="progOn"></div>
+  </div>
+</div>
+
+<script>
+const Q = new URLSearchParams(location.search)
+const W = +(Q.get('w') || 1920), H = +(Q.get('h') || 1080)
+const stage = document.getElementById('stage')
+stage.style.width = W + 'px'; stage.style.height = H + 'px'
+const U = Math.min(W, H) / 100
+stage.style.setProperty('--u', U + 'px')
+const PORTRAIT = H > W
+stage.classList.add(PORTRAIT ? 'P' : 'L')
+const UO = U * (PORTRAIT ? 1.45 : 1.12)
+document.querySelectorAll('.obj').forEach((o) => o.style.setProperty('--u', UO + 'px'))
+const DUR = 13.5
+window.DUR = DUR
+
+// ---------- maths
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+const prog = (t, a, b) => cl((t - a) / (b - a))
+const eOut = (x) => 1 - Math.pow(1 - x, 4)
+const eExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x))
+const eIO = (x) => (x < 0.5 ? 8 * x ** 4 : 1 - Math.pow(-2 * x + 2, 4) / 2)
+const eBack = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2) }
+const lerp = (a, b, x) => a + (b - a) * x
+const $ = (id) => document.getElementById(id)
+const R = (seed) => { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647) }
+
+// ---------- scenes: [id, start, end, fig label, hud ink colour]
+const SC = [
+  ['s1', 0, 1.5, 'Fig. 01 — the problem · Dubai catalog', '#f2f0e8'],
+  ['s2', 1.5, 3.0, 'Fig. 02 — supplier matching', '#0b0c0a'],
+  ['s3', 3.0, 4.5, 'Fig. 03 — variant split · Levels 124–125, no transfer', '#0b0c0a'],
+  ['s4', 4.5, 6.0, 'Fig. 04 — build:catalog', '#f2f0e8'],
+  ['s5', 6.0, 7.5, 'Fig. 05 — ranked offers · Singapore demo', '#0b0c0a'],
+  ['s6', 7.5, 9.0, 'Fig. 06 — your request, narrowed', '#f2f0e8'],
+  ['s7', 9.0, 10.5, 'Fig. 07 — bench:scale · bench:cost · bench:load', '#f2f0e8'],
+  ['s8a', 10.5, 10.95, 'Fig. 08', '#f2f0e8'],
+  ['s8b', 10.95, 11.4, 'Fig. 08', '#0b0c0a'],
+  ['s8c', 11.4, 11.85, 'Fig. 08', '#0b0c0a'],
+  ['s9', 11.85, 13.5, 'Fig. 09 — OfferGraph', '#0b0c0a'],
+]
+
+// type entry: lines rise out of a mask, with a chromatic split that settles
+function lines(scene, lt, delay = 0.05, step = 0.08) {
+  scene.querySelectorAll('.big .ln > span').forEach((s, i) => {
+    const x = eExpo(prog(lt, delay + i * step, delay + i * step + 0.42))
+    s.style.transform = `translateY(${(1 - x) * 105}%) skewY(${(1 - x) * 6}deg)`
+    const c = (1 - eOut(prog(lt, delay + i * step + 0.1, delay + i * step + 0.5))) * U * 0.9
+    s.style.textShadow = c > 0.2 ? `${c}px 0 0 rgba(255,90,54,.85), ${-c}px 0 0 rgba(58,91,255,.85)` : 'none'
+  })
+  const it = scene.querySelector('.it')
+  if (it) { const x = eOut(prog(lt, delay + 0.32, delay + 0.7)); it.style.opacity = x; it.style.transform = `translateY(${(1 - x) * U * 2}px)` }
+}
+// a short camera push on every scene so nothing is ever static
+function push(scene, lt, dur, amt = 0.035) { scene.style.transform = `scale(${1 + amt * (lt / dur)})` }
+
+// ---------- 01 listings flying into a pile
+const LISTINGS = [
+  ['Burj Khalifa Sunrise', 'Odyssey DMC', '$45'],
+  ['124+125 Floor Sunrise Time', 'Dubai Tourism Agency', '$49'],
+  ['Level 124 & 125 Entry Ticket', 'At the Top Burj Khalifa', '$51.46'],
+  ['124th - Non Prime Ticket only', 'Odyssey DMC', '$56'],
+  ['124-125 Floor (Silver)', 'RST GLOBAL', '$58.49'],
+  ['SILVER NON PRIME HOURS', 'POINT CLICK TOURISM', '$59'],
+  ['124th&125th floor (Silver)', 'Royal Smart Tourism', '$59.49'],
+  ['124 & 125 Level Tickets', 'THINGS TO DO IN FZCO', '$59.95'],
+]
+const s1obj = $('s1obj')
+const tks = LISTINGS.map(([a, b, c]) => { const d = document.createElement('div'); d.className = 'tk'; d.innerHTML = `<b>${a}</b><i>${b}</i><em>${c}</em>`; s1obj.appendChild(d); return d })
+const more = document.createElement('div'); more.className = 'more'; more.textContent = '+102 more listings'; s1obj.appendChild(more)
+const rnd = R(7)
+const tkPlan = tks.map((_, i) => ({ fx: (rnd() - 0.5) * 2.4, fy: (rnd() - 0.5) * 2.4, fr: (rnd() - 0.5) * 80, x: 0.04 + (i % 2) * 0.3 + rnd() * 0.08, y: 0.02 + i * 0.105 + rnd() * 0.01, r: (rnd() - 0.5) * 14 }))
+function s1(lt, d, sc) {
+  push(sc, lt, d)
+  const ow = s1obj.clientWidth, oh = s1obj.clientHeight
+  tks.forEach((el, i) => {
+    const p = tkPlan[i], x = eExpo(prog(lt, 0.04 + i * 0.055, 0.5 + i * 0.055))
+    const drift = lt * UO * 1.2 * (i % 2 ? 1 : -1)
+    el.style.transform = `translate(${lerp(p.fx * ow, p.x * ow, x) + drift}px, ${lerp(p.fy * oh, p.y * oh, x)}px) rotate(${lerp(p.fr, p.r, x)}deg)`
+    el.style.opacity = x > 0 ? 1 : 0
+  })
+  const m = eBack(prog(lt, 0.75, 1.05))
+  more.style.transform = `translate(${ow * 0.36}px, ${oh * 0.9}px) scale(${m}) rotate(-4deg)`
+  $('s1n').textContent = Math.round(110 * eOut(prog(lt, 0.05, 0.75)))
+  lines(sc, lt)
+}
+
+// ---------- 02 the pile collapses into one product, the node lands on top
+const iso = $('s2iso')
+const slabs = ['', 'c3', 'c2', 'c1', '', 'top'].map((c, i) => { const d = document.createElement('div'); d.className = 'slab ' + c; if (c === 'top') d.innerHTML = '<b>Burj Khalifa<br>At The Top</b><i>Levels 124–125, no transfer</i><span class="tag">110 listings → 1 product</span>'; iso.appendChild(d); return d })
+const orb2 = document.createElement('div'); orb2.className = 'orb'; $('s2obj').appendChild(orb2)
+function s2(lt, d, sc) {
+  push(sc, lt, d, 0.03)
+  const spin = lerp(-58, -40, eOut(prog(lt, 0, d)))
+  iso.style.transform = `rotateX(58deg) rotateZ(${spin}deg)`
+  slabs.forEach((el, i) => {
+    const x = eExpo(prog(lt, 0.02 + i * 0.07, 0.5 + i * 0.07))
+    const spread = (1 - x) * UO * 40
+    const ang = i * 1.3
+    el.style.transform = `translate3d(${Math.cos(ang) * spread}px, ${Math.sin(ang) * spread}px, ${i * UO * 1.3 + (1 - x) * UO * 30}px) rotateZ(${(1 - x) * (i % 2 ? 40 : -40)}deg)`
+    el.style.opacity = x > 0 ? 1 : 0
+  })
+  const ob = $('s2obj'), ow = ob.clientWidth, oh = ob.clientHeight
+  const drop = prog(lt, 0.72, 1.1), land = eBack(drop)
+  const sz = UO * 16
+  const bounce = drop < 1 ? 0 : Math.sin((lt - 1.1) * 14) * Math.exp(-(lt - 1.1) * 7) * UO * 1.5
+  orb2.style.transform = `translate(${ow / 2 - sz / 2 + UO * 8}px, ${lerp(-oh, oh * 0.5 - sz * 1.25, land) + bounce}px) scale(${0.6 + 0.4 * land})`
+  orb2.style.opacity = drop > 0 ? 1 : 0
+  lines(sc, lt)
+}
+
+// ---------- 03 identical offers only: the cheaper-looking ones are a different product
+const S3 = [
+  ['Dubai Tourism Agency', 'sunrise slot', '$49', 'x'],
+  ['At the Top Burj Khalifa', 'fast track', '$51.46', 'x'],
+  ['Odyssey DMC', 'non-prime hours', '$56', 'x'],
+  ['RST GLOBAL', 'Levels 124–125, no transfer', '$58.49', 'best'],
+  ['Royal Smart Tourism', 'Levels 124–125, no transfer', '$59.49', ''],
+  ['THINGS TO DO IN FZCO', 'Levels 124–125, no transfer', '$59.95', ''],
+]
+const s3rows = $('s3rows')
+const r3 = S3.map(([a, b, c, k], i) => {
+  const d = document.createElement('div'); d.className = 'row'
+  d.innerHTML = `<span class="n">${i + 1}</span><span class="sq" style="background:${k === 'x' ? 'rgba(11,12,10,.12)' : '#0b0c0a'};color:${k === 'x' ? '#0b0c0a' : '#deff47'}">${a.slice(0, 2)}</span><span class="t"><b>${a}</b><i>${b}</i></span><span class="p">${c}</span>${k === 'x' ? '<span class="strike"></span><span class="flag">different variant</span>' : ''}`
+  s3rows.appendChild(d); return { d, k }
+})
+const stamp = document.createElement('div'); stamp.className = 'stamp'; stamp.innerHTML = '<b>$58.49</b><i>cheapest identical · 12 sellers · up to $165</i>'; $('s3obj').appendChild(stamp)
+function s3(lt, d, sc) {
+  push(sc, lt, d, 0.03)
+  r3.forEach(({ d: el, k }, i) => {
+    const x = eExpo(prog(lt, 0.02 + i * 0.05, 0.42 + i * 0.05))
+    const out = k === 'x' ? eOut(prog(lt, 0.62 + i * 0.05, 0.9 + i * 0.05)) : 0
+    el.style.transform = `translateX(${(1 - x) * UO * 60}px)`
+    el.style.opacity = x * (1 - out * 0.65)
+    const st = el.querySelector('.strike'); if (st) st.style.transform = `translateY(-50%) scaleX(${eOut(prog(lt, 0.5 + i * 0.05, 0.75 + i * 0.05))})`
+    const fl = el.querySelector('.flag'); if (fl) fl.style.opacity = prog(lt, 0.62 + i * 0.05, 0.75 + i * 0.05)
+    if (k === 'best') { el.style.background = lt > 0.95 ? '#0b0c0a' : ''; el.style.color = lt > 0.95 ? '#deff47' : '' }
+  })
+  const ob = $('s3obj'), sx = eBack(prog(lt, 0.95, 1.2))
+  stamp.style.transform = `translate(${ob.clientWidth * (PORTRAIT ? 0.16 : 0.3)}px, ${ob.clientHeight * (PORTRAIT ? -0.04 : 0.0)}px) rotate(${lerp(-25, -7, sx)}deg) scale(${sx})`
+  stamp.style.opacity = sx > 0 ? 1 : 0
+  lines(sc, lt)
+}
+
+// ---------- 04 a record spins, the tonearm drops: the saving plays
+const s4obj = $('s4obj')
+const vinyl = document.createElement('div'); vinyl.className = 'vinyl'
+vinyl.innerHTML = `<div class="sheen"></div><div class="label"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6" fill="#0b0c0a"/><circle cx="18" cy="6" r="2.6" fill="#0b0c0a"/><circle cx="12" cy="18" r="3.2" fill="#0b0c0a"/><path d="M6 7 12 18M18 6 12 18M6 7h12" stroke="#0b0c0a" stroke-width="1.6" fill="none"/></svg></div><div class="hole"></div>`
+const arm = document.createElement('div'); arm.className = 'arm'
+s4obj.append(vinyl, arm)
+function s4(lt, d, sc) {
+  push(sc, lt, d, 0.04)
+  const ow = s4obj.clientWidth, oh = s4obj.clientHeight, D = Math.min(ow, oh) * 0.92
+  const ent = eExpo(prog(lt, 0, 0.55))
+  vinyl.style.width = vinyl.style.height = D + 'px'
+  vinyl.style.left = (ow - D) / 2 + (1 - ent) * ow * 0.8 + 'px'; vinyl.style.top = (oh - D) / 2 + 'px'
+  vinyl.style.transform = `rotate(${lt * 260 + (1 - ent) * 220}deg)`
+  arm.style.height = D * 0.5 + 'px'
+  arm.style.left = (ow + D) / 2 - D * 0.06 + 'px'; arm.style.top = (oh - D) / 2 + D * 0.02 + 'px'
+  arm.style.transform = `rotate(${lerp(-4, 24, eBack(prog(lt, 0.45, 0.85)))}deg)`
+  $('s4n').textContent = Math.round(21 * eOut(prog(lt, 0.2, 0.95))) + '%'
+  lines(sc, lt)
+}
+
+// ---------- 05 ranked list
+const S5 = [
+  ['Singapore Flyer', 'Admission + shared transfer', '₹3,860', 84, '#deff47'],
+  ['Singapore River Cruise', 'Boat ride + shared transfer', '₹3,300', 80, '#0b0c0a'],
+  ['Singapore Cable Car', 'Admission + shared transfer', '₹3,680', 77, '#ff5a36'],
+  ['Night Safari', 'Tram + shared transfer', '₹5,190', 76, '#3a5bff'],
+  ['Marina Bay Sands SkyPark', 'Admission + shared transfer', '₹3,390', 74, '#0b0c0a'],
+]
+const s5rows = $('s5rows')
+const r5 = S5.map(([a, b, c, f, col], i) => {
+  const d = document.createElement('div'); d.className = 'row'
+  const ink = col === '#deff47' ? '#0b0c0a' : '#f2f0e8'
+  d.innerHTML = `<span class="n">${i === 0 ? '<span class="eq"><i></i><i></i><i></i></span>' : i + 1}</span><span class="sq" style="background:${col};color:${ink}">${a.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span><span class="t"><b>${a}</b><i>${b}</i></span><span class="p">${c}<small>fit <span class="fit">${f}</span></small></span>`
+  s5rows.appendChild(d); return { d, f }
+})
+function s5(lt, d, sc) {
+  push(sc, lt, d, 0.03)
+  r5.forEach(({ d: el, f }, i) => {
+    const x = eExpo(prog(lt, 0.06 + i * 0.07, 0.5 + i * 0.07))
+    el.style.transform = `translateY(${(1 - x) * UO * 14}px) rotateX(${(1 - x) * 60}deg)`
+    el.style.opacity = x
+    el.querySelector('.fit').textContent = Math.round(f * eOut(prog(lt, 0.1 + i * 0.07, 0.8 + i * 0.07)))
+    if (i === 0) {
+      el.style.background = lt > 0.55 ? '#0b0c0a' : ''; el.style.color = lt > 0.55 ? '#deff47' : ''
+      el.querySelectorAll('.eq i').forEach((b, k) => { b.style.height = 30 + 70 * Math.abs(Math.sin(lt * 9 + k * 1.7)) + '%' })
+    }
+  })
+  lines(sc, lt)
+}
+
+// ---------- 06 the funnel narrows
+const S6 = [['Candidate offers', '', 217], ['Family suitable', 'must', 208], ['Transport included', 'must', 73], ['Free cancellation 24h+', 'must', 39], ['Low walking, stated', 'preference', 16]]
+const s6fn = $('s6fn')
+const r6 = S6.map(([a, k, v], i) => { const d = document.createElement('div'); d.className = 'f' + (i === S6.length - 1 ? ' last' : ''); d.innerHTML = `<div class="bar"></div><span>${a}${k ? `<span class="kind">${k}</span>` : ''}</span><em>${v}</em>`; s6fn.appendChild(d); return { d, v } })
+function s6(lt, d, sc) {
+  push(sc, lt, d, 0.03)
+  r6.forEach(({ d: el, v }, i) => {
+    const x = eExpo(prog(lt, 0.05 + i * 0.11, 0.55 + i * 0.11))
+    const w = 0.5 + 0.34 * (v / 217)
+    el.querySelector('.bar').style.width = w * 100 + '%'
+    el.querySelector('.bar').style.transform = `scaleX(${x})`
+    el.style.opacity = x > 0 ? 1 : 0
+    el.querySelector('em').style.left = `calc(${w * 100}% + ${UO * 1.6}px)`
+    el.querySelector('em').style.right = 'auto'
+    el.querySelector('em').style.color = i === S6.length - 1 ? '#deff47' : '#f2f0e8'
+    el.querySelector('em').style.opacity = prog(lt, 0.3 + i * 0.11, 0.45 + i * 0.11)
+    el.querySelector(':scope > span').style.opacity = prog(lt, 0.2 + i * 0.11, 0.4 + i * 0.11)
+  })
+  const steps = [217, 208, 73, 39, 16], k = Math.min(4, Math.floor(prog(lt, 0.1, 1.0) * 5))
+  $('s6n').textContent = steps[k]
+  lines(sc, lt)
+}
+
+// ---------- 07 the node at the centre of the graph, the proof numbers orbit it
+const s7net = $('s7net')
+s7net.innerHTML = `<svg id="s7svg"></svg>`
+const orb7 = document.createElement('div'); orb7.className = 'orb'; s7net.appendChild(orb7)
+const CH = [['$0.033', 'LLM cost per 1,000 records', 'l'], ['148 ms', 'p95 attraction search', ''], ['0.973', 'B³ F1, matching quality', ''], ['7M', 'pairs compared, not 500B', 'l']]
+const chips = CH.map(([a, b, c]) => { const d = document.createElement('div'); d.className = 'chip ' + c; d.innerHTML = `<b>${a}</b><i>${b}</i>`; s7net.appendChild(d); return d })
+const rn = R(31), NODES = Array.from({ length: 22 }, (_, i) => ({ a: (i / 22) * Math.PI * 2 + rn() * 0.3, r: 0.28 + rn() * 0.2 }))
+function s7(lt, d, sc) {
+  push(sc, lt, d, 0.05)
+  const ow = s7net.clientWidth, oh = s7net.clientHeight, cx = ow / 2, cy = oh / 2, M = Math.min(ow, oh)
+  const rot = lt * 0.35
+  let svg = ''
+  NODES.forEach((n, i) => {
+    const x = cx + Math.cos(n.a + rot) * n.r * M * 1.05, y = cy + Math.sin(n.a + rot) * n.r * M * 0.82
+    const g = eOut(prog(lt, 0.05 + i * 0.025, 0.4 + i * 0.025))
+    svg += `<line x1="${cx}" y1="${cy}" x2="${lerp(cx, x, g)}" y2="${lerp(cy, y, g)}" stroke="${i % 5 ? 'rgba(242,240,232,.28)' : '#deff47'}" stroke-width="${i % 5 ? 1.5 : 2.5}" stroke-dasharray="${i % 3 ? '6 6' : ''}" stroke-dashoffset="${-lt * 60}"/>`
+    svg += `<circle cx="${lerp(cx, x, g)}" cy="${lerp(cy, y, g)}" r="${(i % 5 ? 0.55 : 0.9) * UO * g}" fill="${i % 5 ? '#f2f0e8' : '#deff47'}"/>`
+  })
+  for (let k = 0; k < 3; k++) { const rr = ((lt * 0.6 + k / 3) % 1); svg += `<circle cx="${cx}" cy="${cy}" r="${rr * M * 0.55}" fill="none" stroke="rgba(222,255,71,${0.45 * (1 - rr)})" stroke-width="2"/>` }
+  $('s7svg').innerHTML = svg
+  const sz = UO * 16, o = eBack(prog(lt, 0.0, 0.35))
+  orb7.style.transform = `translate(${cx - sz / 2}px, ${cy - sz / 2}px) scale(${o})`
+  const pos = PORTRAIT ? [[0.02, 0.04], [0.56, 0.1], [0.04, 0.74], [0.55, 0.8]] : [[0.0, 0.06], [0.56, 0.0], [0.02, 0.78], [0.6, 0.74]]
+  chips.forEach((c, i) => {
+    const x = eBack(prog(lt, 0.3 + i * 0.12, 0.62 + i * 0.12))
+    c.style.transform = `translate(${pos[i][0] * ow}px, ${pos[i][1] * oh + Math.sin(lt * 3 + i) * UO * 0.6}px) scale(${x}) rotate(${(i % 2 ? 3 : -3) * x}deg)`
+    c.style.opacity = x > 0 ? 1 : 0
+  })
+  $('s7n').textContent = (37.7 * eOut(prog(lt, 0.1, 0.9))).toFixed(1) + ' s.'
+  lines(sc, lt)
+}
+
+// ---------- 08 three slams
+function slam(lt, d, sc) {
+  const x = eExpo(prog(lt, 0, 0.22))
+  const big = sc.querySelector('.slam .big')
+  big.style.transform = `scale(${lerp(1.5, 1, x)}) rotate(${(1 - x) * -4}deg)`
+  big.style.letterSpacing = `${lerp(0.08, -0.01, x)}em`
+  lines(sc, lt, 0, 0.05)
+  sc.style.transform = `scale(${1 + 0.06 * (lt / d)})`
+}
+
+// ---------- 09 logo: lines draw, nodes pop, the word rises
+const word = $('word')
+'OFFERGRAPH'.split('').forEach((ch) => { const s = document.createElement('span'); s.textContent = ch; word.appendChild(s) })
+const mLen = ['m1', 'm2', 'm3'].map((id) => { const p = $(id); const L = p.getTotalLength(); p.style.strokeDasharray = L; return L })
+function s9(lt, d, sc) {
+  ['m1', 'm2', 'm3'].forEach((id, i) => { $(id).style.strokeDashoffset = mLen[i] * (1 - eIO(prog(lt, 0.15 + i * 0.08, 0.55 + i * 0.08))) })
+  ;['c1', 'c2', 'c3'].forEach((id, i) => { const x = eBack(prog(lt, 0.02 + i * 0.09, 0.35 + i * 0.09)); const c = $(id); c.style.transformOrigin = `${c.getAttribute('cx')}px ${c.getAttribute('cy')}px`; c.style.transform = `scale(${x})` })
+  const mk = $('mark'); mk.style.transform = `rotate(${lerp(-90, 0, eExpo(prog(lt, 0, 0.6)))}deg) scale(${lerp(0.6, 1, eExpo(prog(lt, 0, 0.6)))})`
+  word.querySelectorAll('span').forEach((s, i) => { const x = eExpo(prog(lt, 0.35 + i * 0.035, 0.8 + i * 0.035)); s.style.transform = `translateY(${(1 - x) * 110}%)` })
+  const tg = eOut(prog(lt, 0.75, 1.1)); $('tag').style.opacity = tg; $('tag').style.transform = `translateY(${(1 - tg) * U * 2}px)`
+  $('foot').style.opacity = 0.6 * eOut(prog(lt, 0.95, 1.3))
+}
+
+const FN = { s1, s2, s3, s4, s5, s6, s7, s8a: slam, s8b: slam, s8c: slam, s9 }
+
+// ---------- HUD
+function hud(t, i) {
+  const [, a, b, label, ink] = SC[i]
+  const h = $('hud'); h.style.color = ink
+  $('fig').innerHTML = `<b>${label.split(' — ')[0]}</b>${label.includes(' — ') ? ' — ' + label.split(' — ')[1] : ''}`
+  $('hl').textContent = `OG·4.0 / ${String(Math.round(t * 30)).padStart(3, '0')}`
+  $('progOn').style.left = `calc(41% + ${(t / DUR) * 15}%)`
+  h.style.opacity = i === SC.length - 1 ? 1 - prog(t, 13.1, 13.5) : 1
+}
+
+// a lime wipe hides each hard cut for two frames, like a camera flash
+let flash = document.createElement('div'); flash.style.cssText = 'position:absolute;inset:0;z-index:15;pointer-events:none;background:#deff47'; stage.appendChild(flash)
+
+window.render = function (t) {
+  let idx = SC.findIndex(([, a, b]) => t >= a && t < b); if (idx < 0) idx = SC.length - 1
+  SC.forEach(([id], i) => { $(id).style.display = i === idx ? 'block' : 'none' })
+  const [id, a, b] = SC[idx]
+  FN[id](t - a, b - a, $(id))
+  hud(t, idx)
+  const since = t - a
+  flash.style.opacity = idx > 0 && idx < 7 && since < 0.07 ? 1 - since / 0.07 : 0
+}
+
+window.ready = document.fonts.ready
+if (!Q.has('render')) {
+  document.body.style.cssText = 'display:grid;place-items:center;height:100vh'
+  const fit = () => { const k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `scale(${k})` }
+  fit(); addEventListener('resize', fit)
+  document.fonts.ready.then(() => { const t0 = performance.now(); const loop = (now) => { render(((now - t0) / 1000) % DUR); requestAnimationFrame(loop) }; requestAnimationFrame(loop) })
+}
+</script>
+</body>
+</html>

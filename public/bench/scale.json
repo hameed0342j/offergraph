@@ -1,0 +1,98 @@
+{
+ "generatedAt": "2026-12-05T04:16:21.951Z",
+ "machine": "win32 x64, Node v24.18.0, single thread",
+ "method": "Real Viator Dubai listings used as templates across synthetic cities (Zipf-sized, largest about Dubai). 35% of products are re-listed 2-4 times with reworded titles, prices moved ±12%, a quarter of inclusions dropped and operator names respelled. Accuracy is B-cubed against the generator truth; LLM off (uncertain pairs counted, not sent).",
+ "templates": {
+  "listings": 3333,
+  "offers": 5578
+ },
+ "results": [
+  {
+   "records": 10000,
+   "cities": 2,
+   "largestCity": 6000,
+   "naivePairs": 49995000,
+   "candidatePairs": 600002,
+   "keyResolvedPairs": 110932,
+   "pairsPerRecord": 60,
+   "largestBlock": 464,
+   "uncertainPairs": 4425,
+   "uncertainPer1000": 442.5,
+   "products": 2436,
+   "variants": 4325,
+   "ms": {
+    "generate": 9,
+    "extract": 251,
+    "block": 301,
+    "score": 403,
+    "group": 19,
+    "matchTotal": 986
+   },
+   "recordsPerSecond": 10143,
+   "peakRssMB": 243,
+   "bcubed": {
+    "precision": 0.971,
+    "recall": 0.9476,
+    "f1": 0.9592
+   }
+  },
+  {
+   "records": 100000,
+   "cities": 82,
+   "largestCity": 6000,
+   "naivePairs": 4999950000,
+   "candidatePairs": 2571467,
+   "keyResolvedPairs": 421268,
+   "pairsPerRecord": 25.7,
+   "largestBlock": 583,
+   "uncertainPairs": 23824,
+   "uncertainPer1000": 238.2,
+   "products": 29410,
+   "variants": 51893,
+   "ms": {
+    "generate": 70,
+    "extract": 2222,
+    "block": 1510,
+    "score": 1819,
+    "group": 169,
+    "matchTotal": 5784
+   },
+   "recordsPerSecond": 17289,
+   "peakRssMB": 394,
+   "bcubed": {
+    "precision": 0.9792,
+    "recall": 0.9503,
+    "f1": 0.9645
+   }
+  },
+  {
+   "records": 1000000,
+   "cities": 4144,
+   "largestCity": 6000,
+   "naivePairs": 499999500000,
+   "candidatePairs": 6959012,
+   "keyResolvedPairs": 1243311,
+   "pairsPerRecord": 7,
+   "largestBlock": 685,
+   "uncertainPairs": 164404,
+   "uncertainPer1000": 164.4,
+   "products": 334832,
+   "variants": 573163,
+   "ms": {
+    "generate": 818,
+    "extract": 21768,
+    "block": 7115,
+    "score": 6958,
+    "group": 1441,
+    "matchTotal": 37726
+   },
+   "recordsPerSecond": 26507,
+   "peakRssMB": 404,
+   "bcubed": {
+    "precision": 0.9903,
+    "recall": 0.9552,
+    "f1": 0.9725
+   }
+  }
+ ]
+}

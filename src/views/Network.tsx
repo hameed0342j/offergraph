@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, CalendarRange, Combine, Globe, Layers, MapPin, Route, Store, Building2, Percent, GitBranch } from 'lucide-react'
+import { ArrowRight, CalendarRange, Globe, MapPin, Play, Store } from 'lucide-react'
 import { DESTINATIONS, HUB, type Destination } from '../data/network'
 import { desktopCamera, mobileCamera, MAP, project } from '../map/projection'
 import { useStore } from '../state/store'
 import type { Viewport } from '../lib/viewport'
-import { BarRow, d, Histogram, Legend3, Panel, PanelHead, Tile } from '../ui/kit'
+import { d, Histogram } from '../ui/kit'
 import { go } from '../shell/route'
 import '../map/map.css'
 import './network.css'
@@ -82,113 +82,122 @@ export function NetworkView({ vp }: { vp: Viewport }) {
         ))}
       </div>
 
-      <div className="offers net">
-        <header className="hdr">
-          <div className="hdr-top a-blur" style={d(180)}>
-            <span className="chip-live">Rollout</span>
-            <span className="hdr-status">
+      <div className="offers net stage">
+        <aside className="col col-left st-side">
+          <header className="st-head a-blur" style={d(180)}>
+            <span className="st-kicker">
               <i className="dot lime-dot" />
-              Singapore live in this demo
+              Rollout · Singapore live in this demo
             </span>
-          </div>
-          <h1 className="hdr-title a-blur" style={d(230, { ['--b' as string]: '0.8rem' })}>
-            Supply network
-          </h1>
-          <div className="hdr-meta a-blur" style={d(330)}>
-            <span>
-              <CalendarRange />
-              6-month rollout
-            </span>
-            <span>
-              <Globe />
-              {DESTINATIONS.length} outbound markets
-            </span>
-          </div>
-        </header>
+            <h1>Supply network</h1>
+            <p className="st-meta">
+              <span>
+                <CalendarRange />
+                6-month rollout
+              </span>
+              <span>
+                <Globe />
+                {DESTINATIONS.length} outbound markets
+              </span>
+            </p>
+          </header>
 
-        <aside className="col col-left">
-          <Panel delay={1250} className="p-request">
-            <PanelHead delay={1300} icon={<Route />} title="Rollout plan" action={<></>} />
-            <div className="big-row">
-              <div className="big a-blur" style={d(1350)}>
-                <span className="big-num">6</span>
-                <span className="big-unit">months</span>
-              </div>
-              <span className="chip-delta a-blur" style={d(1400)}>
-                zero downtime
-              </span>
-            </div>
-            <div className="sub a-blur" style={d(1400)}>
-              Runs beside TBO search first, then becomes the default view
-            </div>
-            <div className="rows">
-              <BarRow delay={1450} label="Shadow mode, Singapore" kind="M1 to M2" value="Live" frac={1} tone="lime" />
-              <BarRow delay={1520} label="Default view, Gulf" kind="M3 to M4" value="Next" frac={0.66} />
-              <BarRow delay={1590} label="Agent-ready offer API" kind="M5 to M6" value="Plan" frac={0.33} />
-              <BarRow delay={1660} label="Human review queue" kind="throughout" value="On" frac={0.8} tone="dim" />
-            </div>
-          </Panel>
-          <Panel delay={1450} className="p-match">
-            <PanelHead delay={1500} icon={<Combine />} title="Singapore, measured" onAction={() => go('benchmark')} actionLabel="Open benchmark" />
-            <div className="big-row">
-              <div className="big a-blur" style={d(1550)}>
-                <span className="big-num">{variants}</span>
-                <span className="big-unit">variants</span>
-              </div>
-              <span className="chip-delta a-blur" style={d(1600)}>
-                from {data.records.length} records
-              </span>
-            </div>
-            <div className="sub a-blur" style={d(1600)}>
-              {data.res.entities.length} attractions and {data.hotels.properties.length} hotels resolved in this browser
-            </div>
+          <section className="st-block a-blur" style={d(1250)}>
+            <h2>
+              Rollout plan
+              <span className="st-pill">zero downtime</span>
+            </h2>
+            <p className="st-note st-note-top">Runs beside TBO search first, then becomes the default view.</p>
+            <ol className="st-tracks st-plan">
+              {PLAN.map((x, i) => (
+                <li key={x.label} className={x.state === 'Live' ? 'on' : ''}>
+                  <span className="n">{x.state === 'Live' ? <Eq /> : i + 1}</span>
+                  <span className="l">
+                    {x.label}
+                    <em>{x.when}</em>
+                  </span>
+                  <b className={`st-state is-${x.state.toLowerCase()}`}>{x.state}</b>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="st-block st-match a-blur" style={d(1450)}>
+            <h2>
+              Singapore, measured
+              <button className="st-link" onClick={() => go('benchmark')}>
+                Proof <ArrowRight />
+              </button>
+            </h2>
+            <p className="st-big">
+              <b>{variants}</b> variants from {data.records.length} records
+            </p>
             <Histogram bins={h.bins} tone={h.decision} delay={1700} />
-            <Legend3
-              delay={1950}
-              items={[
-                { label: 'Auto-linked', value: `${h.shares[0]}%`, color: 'var(--lime)' },
-                { label: 'Arbiter', value: `${h.shares[1]}%`, color: '#c9cbc7' },
-                { label: 'Kept apart', value: `${h.shares[2]}%`, color: 'rgba(255,255,255,0.25)' },
-              ]}
-            />
-          </Panel>
+            <p className="st-legend">
+              <span>
+                <i style={{ background: 'var(--lime)' }} />
+                Auto-linked {h.shares[0]}%
+              </span>
+              <span>
+                <i style={{ background: '#e8e8e4' }} />
+                Arbiter {h.shares[1]}%
+              </span>
+              <span>
+                <i style={{ background: 'rgba(255,255,255,0.3)' }} />
+                Kept apart {h.shares[2]}%
+              </span>
+            </p>
+            <p className="st-note">
+              {data.res.entities.length} attractions and {data.hotels.properties.length} hotels resolved in this browser
+            </p>
+          </section>
         </aside>
 
-        <aside className="col col-right">
+        <aside className="col col-right st-side">
           <MarketPanel s={s} live={live} />
-          <Panel delay={1900} className="p-ranked">
-            <PanelHead delay={1950} icon={<Layers />} title="Markets by rollout" action={<></>} />
-            <div className="tbl-head a-blur" style={d(2000)}>
-              <span>Market</span>
-              <span>Status</span>
-              <span>Suppl.</span>
-            </div>
-            <div className="tbl-body">
-              {[...dests].sort((a, b) => order(a) - order(b) || b.raw - a.raw).slice(0, 5).map((x, i) => (
-                <div key={x.id} className={`tbl-row a-blur ${x.id === sel ? 'sel' : ''}`} style={d(2050 + i * 75)} onClick={() => setSel(x.id)} role="button" tabIndex={0}>
-                  <span className="tbl-who">
-                    <span className={`thumb st-${x.rollout}`}>
-                      <MapPin />
+          <section className="st-block st-queue a-blur" style={d(1900)}>
+            <h2>
+              Markets
+              <small>by rollout</small>
+            </h2>
+            <ol className="st-q">
+              {[...dests].sort((a, b) => order(a) - order(b) || b.raw - a.raw).map((x, i) => (
+                <li key={x.id}>
+                  <button className={`tbl-row ${x.id === sel ? 'sel' : ''}`} onClick={() => setSel(x.id)}>
+                    <span className="n">{x.rollout === 'live' ? <Eq /> : i + 1}</span>
+                    <span className={`st-mini is-${x.rollout}`}>{x.name.slice(0, 2)}</span>
+                    <span className="t">
+                      <b>{x.name}</b>
+                      <em>{x.phase}</em>
                     </span>
-                    <span style={{ minWidth: 0 }}>
-                      <div className="tbl-name">{x.name}</div>
-                      <div className="tbl-sub">{x.phase}</div>
+                    <span className="p">
+                      <b className={`st-state is-${x.rollout === 'live' ? 'live' : x.rollout === 'shadow' ? 'next' : 'plan'}`}>{x.rollout === 'live' ? 'Live' : x.rollout === 'shadow' ? 'Next' : 'Plan'}</b>
+                      <em>{x.suppliers} suppliers</em>
                     </span>
-                  </span>
-                  <span className={`tbl-mid ${x.rollout === 'live' ? 'lime' : ''}`}>{x.rollout === 'live' ? 'Live' : x.rollout === 'shadow' ? 'Next' : 'Plan'}</span>
-                  <span className="tbl-score">{x.suppliers}</span>
-                </div>
+                  </button>
+                </li>
               ))}
-            </div>
-            <button className="btn-wide a-blur" style={d(2450)} onClick={() => go('offers')}>
-              Open Singapore offers
-              <ArrowRight />
+            </ol>
+            <button className="st-cta" onClick={() => go('offers')}>
+              Open Singapore offers <ArrowRight />
             </button>
-          </Panel>
+          </section>
         </aside>
       </div>
 
       <div className="toolbar a-blur" style={d(2000)}>
+        {/* the rollout plan as a timeline: months 1 to 6, shadow mode in Singapore runs first */}
+        <div className="tb-timeline" aria-label="Rollout timeline">
+          <span>
+            <b>Now</b> shadow mode, Singapore
+          </span>
+          <div className="tb-scrub">
+            {['M1', 'M2', 'M3', 'M4', 'M5', 'M6'].map((m, i) => (
+              <i key={m} className={i < 2 ? 'on' : ''} title={i < 2 ? `${m}: shadow mode, Singapore` : i < 4 ? `${m}: default view, Gulf` : `${m}: agent-ready offer API`} />
+            ))}
+          </div>
+          <span>M1 – M6</span>
+        </div>
         <div className="pill-bar tb-legend" aria-label="Map legend">
           <span>
             <i className="dot" style={{ background: 'var(--lime)' }} />
@@ -211,45 +220,70 @@ export function NetworkView({ vp }: { vp: Viewport }) {
 
 const order = (x: Destination) => ({ live: 0, shadow: 1, planned: 2 })[x.rollout]
 
+const PLAN = [
+  { label: 'Shadow mode, Singapore', when: 'M1 to M2', state: 'Live' },
+  { label: 'Default view, Gulf', when: 'M3 to M4', state: 'Next' },
+  { label: 'Agent-ready offer API', when: 'M5 to M6', state: 'Plan' },
+  { label: 'Human review queue', when: 'throughout', state: 'On' },
+] as const
+
+function Eq() {
+  return (
+    <span className="st-eq" aria-hidden>
+      <i />
+      <i />
+      <i />
+    </span>
+  )
+}
+
+/** the selected market as "now playing": a typographic cover, its numbers, its booking months */
 function MarketPanel({ s, live }: { s: Destination & { count: number }; live: number }) {
   const { data } = useStore()
   const isLive = s.rollout === 'live'
+  const stats: [string, string][] = isLive
+    ? [
+        [String(data.records.length), 'supplier records'],
+        [String(live), 'variants'],
+        [String(data.hotels.properties.length), 'hotels merged'],
+        ['0.3%', 'false merges'],
+      ]
+    : [
+        [`${(s.raw / 1000).toFixed(1)}k`, 'listings, est.'],
+        [String(s.suppliers), 'suppliers'],
+        [`${(s.canonical / 1000).toFixed(1)}k`, 'products, est.'],
+        [s.rollout === 'shadow' ? 'Phase 2' : 'Phase 3', ''],
+      ]
   return (
-    <Panel delay={1800} className="p-cluster" key={s.id}>
-      <PanelHead delay={1850} icon={<MapPin />} title={`${s.name}`} onAction={() => isLive && go('offers')} actionLabel="Open offers" />
-      <div className="chips a-blur" style={d(1950)}>
-        <span className="chip">
-          <MapPin className="lime" />
-          {s.region}
+    <section className="st-now a-blur" style={d(1800)} key={s.id}>
+      <div className={`st-cover st-type is-${s.rollout}`}>
+        <span className="st-kicker">
+          <MapPin /> {s.region} · {s.kmFromHub.toLocaleString('en-IN')} km from Mumbai
         </span>
-        <span className="chip">{s.kmFromHub.toLocaleString('en-IN')} km from Mumbai</span>
-      </div>
-      <div className="tiles">
-        {isLive ? (
-          <>
-            <Tile delay={2150} icon={<Layers />} label="Supplier records" value={data.records.length} />
-            <Tile delay={2200} icon={<GitBranch />} label="Variants" value={live} />
-            <Tile delay={2300} icon={<Building2 />} label="Hotels merged" value={data.hotels.properties.length} />
-            <Tile delay={2350} icon={<Percent />} label="False merges" value="0.3" unit="%" />
-          </>
-        ) : (
-          <>
-            <Tile delay={2150} icon={<Layers />} label="Listings, est." value={`${(s.raw / 1000).toFixed(1)}k`} />
-            <Tile delay={2200} icon={<Store />} label="Suppliers" value={s.suppliers} />
-            <Tile delay={2300} icon={<GitBranch />} label="Products, est." value={`${(s.canonical / 1000).toFixed(1)}k`} />
-            <Tile delay={2350} icon={<Route />} label="Phase" value={s.rollout === 'shadow' ? '2' : '3'} />
-          </>
+        <h2>{s.name}</h2>
+        {isLive && (
+          <button className="m-play st-cover-play" onClick={() => go('offers')} aria-label="Open Singapore offers">
+            <Play />
+          </button>
         )}
       </div>
-      <div className="bars-head a-blur" style={d(2300)}>
-        <span>{isLive ? 'Demo status' : s.phase}</span>
+      <p className="st-stats">
+        <span className={`st-status ${isLive ? 'ok' : ''}`}>{isLive ? 'Live in this demo' : s.rollout === 'shadow' ? 'Shadow mode next' : 'Planned'}</span>
+        {stats.map(([v, l]) => (
+          <span key={l || v}>
+            <b>{v}</b> {l}
+          </span>
+        ))}
+      </p>
+      <div className="st-prices">
+        <span>Bookings index by month</span>
         <b>{isLive ? 'Live' : s.rollout === 'shadow' ? 'Next' : 'Planned'}</b>
       </div>
       <div className="bars">
         {s.months.map((v, i) => (
-          <i key={i} className={`a-grow-y ${i === s.months.length - 1 ? 'on' : ''}`} style={d(2500 + i * 38, { height: `${Math.max(14, (v / Math.max(...s.months)) * 100)}%` })} title={`Month ${i + 1}: bookings index ${v}`} />
+          <i key={i} className={`a-grow-y ${i === s.months.length - 1 ? 'on' : ''}`} style={d(2100 + i * 38, { height: `${Math.max(14, (v / Math.max(...s.months)) * 100)}%` })} title={`Month ${i + 1}: bookings index ${v}`} />
         ))}
       </div>
-    </Panel>
+    </section>
   )
 }

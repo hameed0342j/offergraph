@@ -1,8 +1,9 @@
-import { SlidersHorizontal } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, Gauge, Home as HomeIcon, Layers, LayoutGrid, Radio, SlidersHorizontal } from 'lucide-react'
 import { MODES, type Mode } from '../engine/rank'
-import { useStore } from '../state/store'
-import { d } from '../ui/kit'
-import { go, PAGES, type Page } from './route'
+import { fmtINR, useStore } from '../state/store'
+import { d, Thumb } from '../ui/kit'
+import { DEMO, go, isDemo, PRIMARY, type Page } from './route'
 import './shell.css'
 
 export function Brand() {
@@ -17,25 +18,132 @@ export function Brand() {
 }
 
 export function TopNav({ page }: { page: Page }) {
+  const [menu, setMenu] = useState(false)
+  const [sheet, setSheet] = useState(false)
+  const demoOn = isDemo(page)
+  const ref = useRef<HTMLDivElement>(null)
+  const nav = (p: Page) => {
+    setMenu(false)
+    setSheet(false)
+    go(p)
+  }
+  useEffect(() => {
+    if (!menu && !sheet) return
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && (setMenu(false), setSheet(false))
+    const click = (e: MouseEvent) => menu && !ref.current?.contains(e.target as Node) && setMenu(false)
+    window.addEventListener('keydown', key)
+    window.addEventListener('pointerdown', click)
+    return () => {
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('pointerdown', click)
+    }
+  }, [menu, sheet])
+
   return (
-    <nav className="topnav pill-bar a-blur" style={d(2250)} aria-label="Pages">
-      <span className="brand">
-        <Brand />
-        OfferGraph
-      </span>
-      {PAGES.map((p) => (
-        <button key={p.id} className={`pill-btn ${p.id === page ? 'on' : ''}`} onClick={() => go(p.id)} aria-current={p.id === page ? 'page' : undefined}>
-          {p.label}
+    <>
+      {/* desktop: floating glass bar */}
+      <nav className="og-nav og-glass" aria-label="Main">
+        <button className="og-brand" onClick={() => nav('home')} aria-current={page === 'home' ? 'page' : undefined}>
+          <Brand />
+          OfferGraph
         </button>
-      ))}
-    </nav>
+        <span className="og-nav-sep" aria-hidden />
+        {PRIMARY.map((p) => (
+          <button key={p.id} className={`og-nav-btn ${p.id === page ? 'on' : ''}`} onClick={() => nav(p.id)} aria-current={p.id === page ? 'page' : undefined}>
+            {p.label}
+          </button>
+        ))}
+        <div className="og-nav-demo" ref={ref}>
+          <button className={`og-nav-btn ${demoOn ? 'on' : ''}`} aria-expanded={menu} aria-haspopup="true" onClick={() => setMenu((m) => !m)}>
+            Demo
+            <ChevronDown className={menu ? 'flip' : ''} />
+          </button>
+          {menu && (
+            <div className="og-menu og-glass" role="menu">
+              <div className="og-menu-head">
+                <span className="og-micro">Singapore</span>
+                <span className="og-tag">Synthetic data</span>
+              </div>
+              {DEMO.map((d) => (
+                <button key={d.id} role="menuitem" className={`og-menu-item ${d.id === page ? 'on' : ''}`} onClick={() => nav(d.id)}>
+                  <b>{d.label}</b>
+                  <span>{d.note}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </nav>
+
+      {/* mobile: bottom bar, nothing scrolls off-screen */}
+      <nav className="og-tabbar og-glass" aria-label="Main">
+        {[{ id: 'home' as Page, short: 'Home', Icon: HomeIcon }, ...PRIMARY.map((p) => ({ id: p.id, short: p.short, Icon: ICONS[p.id] ?? HomeIcon }))].map(({ id, short, Icon }) => (
+          <button key={id} className={id === page ? 'on' : ''} onClick={() => nav(id)} aria-current={id === page ? 'page' : undefined}>
+            <Icon />
+            <span>{short}</span>
+          </button>
+        ))}
+        <button className={demoOn ? 'on' : ''} onClick={() => setSheet(true)} aria-expanded={sheet}>
+          <LayoutGrid />
+          <span>More</span>
+        </button>
+      </nav>
+      {sheet && (
+        <div className="og-sheet-scrim" onClick={() => setSheet(false)}>
+          <div className="og-sheet" role="dialog" aria-label="More pages" onClick={(e) => e.stopPropagation()}>
+            <div className="og-menu-head">
+              <span className="og-micro">Singapore demo</span>
+              <span className="og-tag">Synthetic data</span>
+            </div>
+            {DEMO.map((d) => (
+              <button key={d.id} className={`og-menu-item ${d.id === page ? 'on' : ''}`} onClick={() => nav(d.id)}>
+                <b>{d.label}</b>
+                <span>{d.note}</span>
+              </button>
+            ))}
+            <div className="og-menu-head" style={{ marginTop: 16 }}>
+              <span className="og-micro">Team tools</span>
+            </div>
+            <a className="og-menu-item" href="/?label">
+              <b>Labelling</b>
+              <span>Label offer pairs (team code)</span>
+            </a>
+            <a className="og-menu-item" href="/?inbox">
+              <b>Agent inbox</b>
+              <span>Traveller conversations</span>
+            </a>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 
+const ICONS: Partial<Record<Page, typeof HomeIcon>> = { sightseeing: Layers, benchmark: Gauge, live: Radio }
+
 export function Toolbar({ onFilters }: { onFilters?: () => void }) {
-  const { mode, setMode, intent } = useStore()
+  const { mode, setMode, intent, ranking } = useStore()
+  // "now playing": the offer ranked first under the current mode
+  const top = ranking.results.find((r) => r.best && r.status === 'eligible') ?? ranking.results.find((r) => r.best)
   return (
     <div className="toolbar a-blur" style={d(2000)}>
+      {top?.best && (
+        <div className="tb-now" aria-label="Ranked first">
+          <Thumb photo={top.entity.photo} category={top.entity.category} />
+          <span>
+            <small>Ranked first · {MODES[mode].label}</small>
+            <b>{top.entity.name}</b>
+            <em>
+              {top.variant.name} · {fmtINR(top.best.offer.priceINR)}
+            </em>
+          </span>
+          <span className="tb-eq" aria-hidden>
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+      )}
       <button className="pill-bar tb-filters" onClick={onFilters ?? (() => window.dispatchEvent(new Event('og:edit-request')))} title="Must-haves come from the request: edit it to change them">
         <span className="pill-btn">
           <SlidersHorizontal />

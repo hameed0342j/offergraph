@@ -1,0 +1,100 @@
+{
+ "generatedAt": "2026-12-05T04:17:06.793Z",
+ "measured": {
+  "model": "gemini-3.5-flash-lite",
+  "calls": 146,
+  "pairsSent": 2921,
+  "pairsPerCall": 20,
+  "inputTokens": 731324,
+  "outputTokens": 117915,
+  "inputTokensPerPair": 250,
+  "outputTokensPerPair": 40,
+  "note": "Output tokens include thinking tokens (billed as output). Claude counts tokens with its own tokenizer, so Claude costs are estimates from Gemini token counts."
+ },
+ "prices": [
+  {
+   "model": "Gemini 3.5 Flash-Lite",
+   "mode": "standard",
+   "input": 0.3,
+   "output": 2.5,
+   "source": "ai.google.dev/gemini-api/docs/pricing"
+  },
+  {
+   "model": "Gemini 3.5 Flash-Lite",
+   "mode": "batch (50% off)",
+   "input": 0.15,
+   "output": 1.25,
+   "source": "ai.google.dev/gemini-api/docs/pricing"
+  },
+  {
+   "model": "Claude Haiku 5.5",
+   "mode": "standard",
+   "input": 0.1,
+   "output": 0.5,
+   "source": "claude.com/pricing (prompts up to 100K tokens)"
+  },
+  {
+   "model": "Claude Haiku 5.5",
+   "mode": "batch (50% off)",
+   "input": 0.05,
+   "output": 0.25,
+   "source": "claude.com/pricing, Message Batches API"
+  }
+ ],
+ "strategies": [
+  {
+   "id": "cascade-real",
+   "label": "Cascade, real Dubai corpus (uncertain band only)",
+   "pairsPer1000": 188,
+   "costPer1000Records": {
+    "Gemini 3.5 Flash-Lite · standard": 0.0331,
+    "Gemini 3.5 Flash-Lite · batch (50% off)": 0.0166,
+    "Claude Haiku 5.5 · standard": 0.0085,
+    "Claude Haiku 5.5 · batch (50% off)": 0.0043
+   }
+  },
+  {
+   "id": "cascade-1m",
+   "label": "Cascade at 1M records (scale run)",
+   "pairsPer1000": 164,
+   "costPer1000Records": {
+    "Gemini 3.5 Flash-Lite · standard": 0.0289,
+    "Gemini 3.5 Flash-Lite · batch (50% off)": 0.0145,
+    "Claude Haiku 5.5 · standard": 0.0074,
+    "Claude Haiku 5.5 · batch (50% off)": 0.0037
+   }
+  },
+  {
+   "id": "llm-every-candidate",
+   "label": "LLM on every blocked candidate pair",
+   "pairsPer1000": 77464,
+   "costPer1000Records": {
+    "Gemini 3.5 Flash-Lite · standard": 13.6359,
+    "Gemini 3.5 Flash-Lite · batch (50% off)": 6.818,
+    "Claude Haiku 5.5 · standard": 3.503,
+    "Claude Haiku 5.5 · batch (50% off)": 1.7515
+   }
+  },
+  {
+   "id": "llm-every-pair",
+   "label": "LLM on every pair (no blocking), real corpus",
+   "pairsPer1000": 2788500,
+   "costPer1000Records": {
+    "Gemini 3.5 Flash-Lite · standard": 490.8607,
+    "Gemini 3.5 Flash-Lite · batch (50% off)": 245.4303,
+    "Claude Haiku 5.5 · standard": 126.0981,
+    "Claude Haiku 5.5 · batch (50% off)": 63.0491
+   }
+  }
+ ],
+ "tboCatalog": {
+  "products": 200000,
+  "fullBuild": {
+   "Gemini 3.5 Flash-Lite · standard": 5.79,
+   "Gemini 3.5 Flash-Lite · batch (50% off)": 2.89,
+   "Claude Haiku 5.5 · standard": 1.49,
+   "Claude Haiku 5.5 · batch (50% off)": 0.74
+  },
+  "note": "One full build of a 200,000-record catalog at the 1M-run uncertain rate; afterwards only new or changed listings are arbitrated, and answers are cached by pair content."
+ }
+}

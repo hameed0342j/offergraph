@@ -2,7 +2,9 @@ import type { Page } from '../shell/route'
 import { Panel } from '../ui/kit'
 
 const COPY: Record<Page, string> = {
+  home: '',
   offers: '',
+  sightseeing: 'Dubai sightseeing: every seller grouped into one product, priced like-for-like.',
   live: 'Live supplier inventory for Indian destinations.',
   compare: 'Variant and inclusion matrix for each attraction.',
   hotels: 'Property and room equivalence with merged content.',

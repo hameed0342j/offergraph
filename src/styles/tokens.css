@@ -10,9 +10,9 @@
   --line: rgba(255, 255, 255, 0.07);
 
   --text: #f3f4f1;
-  --text-2: #a9aca6;
-  --text-3: #71746f;
-  --text-4: #4c4f4a;
+  --text-2: #b4b7b0;
+  --text-3: #8f928b; /* AA on ink */
+  --text-4: #7c7f78; /* was #4c4f4a, below AA */
 
   --track: rgba(255, 255, 255, 0.085);
   --bar: #a3a5a1;
@@ -25,7 +25,9 @@
   --lime-fill: rgba(206, 236, 64, 0.34);
   --lime-line: rgba(222, 255, 71, 0.85);
 
-  --red: #ff7a6b;
+  --red: #ff6b5b;
+  --coral: #ff5a36;
+  --coral-soft: rgba(255, 90, 54, 0.14);
   --red-soft: rgba(255, 122, 107, 0.12);
   --amber: #f5c451;
 
@@ -37,7 +39,7 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
 
-  --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Figtree Variable', 'Figtree', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   color-scheme: dark;
 }

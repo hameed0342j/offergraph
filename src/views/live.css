@@ -511,3 +511,128 @@
     gap: 0.2rem;
   }
 }
+
+/* music-app pass: the destination reads like an artist profile, the first result as a "top result",
+   the rest as covers with a chart number. */
+.live-side {
+  border-radius: 1.2rem;
+}
+.live-kicker {
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.live-title {
+  font-size: 5.4rem;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+}
+.live-stats > div {
+  border: 0 !important;
+  background: var(--m-hi) !important;
+  border-radius: 0.8rem !important;
+}
+.live-stats b {
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.live-label {
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--text);
+}
+.live-h {
+  margin: 0 0 1.4rem;
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+.lcard {
+  border: 0;
+  border-radius: 1rem;
+  background: rgba(18, 20, 15, 0.96);
+  transition: background 0.2s var(--ease);
+}
+.lcard:hover {
+  transform: none;
+  background: #1d2118;
+}
+.lcard-img {
+  margin: 1rem 1rem 0;
+  border-radius: 0.6rem;
+  box-shadow: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.5);
+}
+.lcard-rank {
+  left: auto;
+  right: 0.6rem;
+  top: auto;
+  bottom: -0.6rem;
+  height: auto;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font-size: 6.4rem;
+  font-weight: 900;
+  letter-spacing: -0.08em;
+  line-height: 1;
+  text-shadow: 0 0.2rem 2rem rgba(0, 0, 0, 0.7);
+}
+.lcard h3 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.lchk {
+  border-radius: 99rem !important;
+}
+.lcard-price b {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.lcard-ask {
+  border-radius: 99rem !important;
+  font-weight: 700 !important;
+}
+.lcard-go {
+  border: 0;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+}
+/* top result: the first card is wide, image beside the details */
+@media (min-width: 1181px) {
+  .live-grid > .lcard:first-child:not(.skeleton) {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    background: linear-gradient(135deg, #26301a, rgba(18, 20, 15, 0.96) 70%);
+  }
+  .live-grid > .lcard:first-child .lcard-img {
+    aspect-ratio: auto;
+    margin: 1.2rem 0 1.2rem 1.2rem;
+    min-height: 26rem;
+  }
+  .live-grid > .lcard:first-child .lcard-body {
+    padding: 2rem;
+    justify-content: flex-end;
+  }
+  .live-grid > .lcard:first-child h3 {
+    font-size: 2.6rem;
+    font-weight: 900;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    -webkit-line-clamp: 3;
+  }
+  .live-grid > .lcard:first-child .lcard-rank {
+    color: var(--lime);
+    font-size: 9rem;
+  }
+}
+@media (max-width: 899px) {
+  .live-title {
+    font-size: 4.2rem;
+  }
+}

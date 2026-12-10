@@ -4,6 +4,7 @@ import { runBenchmark, type BenchResult } from '../engine/bench'
 import { useStore } from '../state/store'
 import { BarRow, d, Panel, PanelHead } from '../ui/kit'
 import photos from '../data/photos.json'
+import { RealBench } from './RealBench'
 import './benchmark.css'
 
 const photoCount = (photos as unknown[]).length
@@ -14,6 +15,7 @@ export function BenchmarkView() {
   const { data, now } = useStore()
   const [b, setB] = useState<BenchResult | null>(null)
   const [ms, setMs] = useState(0)
+  const [tab, setTab] = useState<'real' | 'demo'>(() => (window.location.hash.includes('demo') ? 'demo' : 'real'))
   useEffect(() => {
     const t = setTimeout(() => {
       const t0 = performance.now()
@@ -35,14 +37,28 @@ export function BenchmarkView() {
             <span className="chip-live">Benchmark</span>
             <span className="hdr-status">
               <i className="dot lime-dot" />
-              {b ? `${b.queries} labelled queries over ${b.records} supplier records, computed in this browser in ${Math.round(ms)} ms` : 'Running the benchmark in this browser…'}
+              {tab === 'real'
+                ? 'Real Viator listings for Dubai, synthetic scale runs to 1M records, measured LLM tokens'
+                : b
+                  ? `${b.queries} labelled queries over ${b.records} supplier records, computed in this browser in ${Math.round(ms)} ms`
+                  : 'Running the benchmark in this browser…'}
             </span>
           </div>
           <h1 className="hdr-title">Measured, not claimed</h1>
         </div>
+        <div className="pill-bar" role="tablist" aria-label="Benchmark">
+          <button role="tab" aria-selected={tab === 'real'} className={`pill-btn ${tab === 'real' ? 'on' : ''}`} onClick={() => setTab('real')}>
+            Real data · Dubai
+          </button>
+          <button role="tab" aria-selected={tab === 'demo'} className={`pill-btn ${tab === 'demo' ? 'on' : ''}`} onClick={() => setTab('demo')}>
+            Synthetic demo · Singapore
+          </button>
+        </div>
       </header>
 
-      {b && (
+      {tab === 'real' && <RealBench />}
+
+      {tab === 'demo' && b && (
         <>
           <div className="sys-row">
             {b.systems.map((s, i) => (

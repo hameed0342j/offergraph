@@ -50,8 +50,11 @@ export function AgentInbox() {
 
   return (
     <main style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#fff', color: '#14171f' }}>
-      <header style={{ padding: '12px 18px', borderBottom: '1px solid #e3e6ee', font: '600 14px Inter, sans-serif', color: '#14171f', background: '#f8f9fc' }}>
-        OfferGraph agent inbox · Nexconn Chat UI {state && <span style={{ fontWeight: 400, color: '#5b6475' }}>· {state}</span>}
+      {/* brand bar; the inbox below is Nexconn's own drop-in UI and keeps its light theme */}
+      <header style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 20px', background: '#040504', color: '#f3f4f1', font: "800 16px 'Figtree Variable', 'Inter Variable', sans-serif", letterSpacing: '-0.02em' }}>
+        <span style={{ padding: '4px 12px', borderRadius: 999, background: '#deff47', color: '#11160a', fontSize: 13 }}>Agent inbox</span>
+        OfferGraph
+        <span style={{ fontWeight: 500, color: '#8f928b', fontSize: 14 }}>· Nexconn Chat UI{state && ` · ${state}`}</span>
       </header>
       <div ref={host} style={{ flex: 1, minHeight: 0 }} />
     </main>

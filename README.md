@@ -16,6 +16,37 @@ Live: **https://offergraph-ecru.vercel.app** (Live India page: `/#/live`). Produ
 
 The Singapore multi-supplier graph runs in the browser on a labelled synthetic feed, so that part works offline. The Live India page and the language understanding use the server functions in `api/`.
 
+## Round 2: Dubai sightseeing, like-for-like at scale (`/#/sightseeing`, `/#/benchmark`)
+
+One feature, built to production shape: every seller's listing of an attraction is grouped into **one canonical product**, split into **variants** by what is actually included, and priced **only against identical variants**. Built on real Viator data for Dubai (destination 828): 5,578 priced options from 3,333 listings by 846 sellers.
+
+**Model.** Attraction → product → variant → offer. A variant is a fingerprint of inclusion axes (access level, time slot, transfer and its type, meal, fast track, private, extra attractions, bundled activities, area, duration band for tours). "Not stated" stays `?` and never counts as a match. Cancellation, confirmation and price are offer terms: they never split a variant, they are what you compare. Tickets to one attraction are one product whoever sells them; tours and experiences are one product only within one operator (or a proven re-listing).
+
+**Pipeline** (`src/engine/match/`, shared by scripts, API and browser):
+
+1. `extract.ts`: offer → axes, each with the text that proves it. The option title beats the listing title ("Global Village Ticket Only" on a two-park listing is one park); conditional inclusions ("if selected") never count; negation-aware.
+2. `block.ts`: blocking by exact keys (city + attraction; + operator; + rare-word MinHash bands), oversized blocks split by duration and price band. Ticket pairs are joined by key without being compared. Replaces the all-pairs loop.
+3. `score.ts`: vetoes (different attraction, kind, or seller for experiences) then a logistic score on name, operator, duration, price, axis conflicts and the listing's option menu.
+4. `cascade.ts`: ≥ 0.92 same, ≤ 0.30 different, the band between goes to `arbiter.ts` (Gemini 3.5 Flash-Lite, 20 pairs per call, JSON schema, cached by pair content). "Unsure" goes to a person and is never merged automatically.
+5. `catalog.ts`: products → variants → offers with evidence and the decisions behind every grouping.
+
+**Serving** (`api/sightseeing.ts`, `api/_lib/budget.ts`, `api/_lib/suppliers/`). The catalog is built offline (`npm run build:catalog`) and served from Redis and the CDN; search and product pages make **zero supplier calls**. A traveller's "Check live prices" rechecks one variant: one call per listing, behind a Redis token bucket per supplier (half of Viator's 150 per 10 s), a 10-minute price cache and single-flight (identical concurrent checks share one call). Supplier adapters share one interface; TBO's is a stub that reports itself unconfigured until staging access arrives.
+
+**Measured** (all on the Benchmark page, written by the scripts below):
+
+| What | Result | Script |
+|---|---|---|
+| Scale, 1M records, one thread | 37.7 s, 7.0M pairs compared instead of 5×10¹¹, 404 MB, B³ F1 0.973 | `npm run bench:scale` |
+| Real corpus | 15.6M possible pairs → 432k candidates → 1,049 to the LLM, 734 to a person; 0.9 s without the LLM | `npm run build:catalog` |
+| LLM cost | $0.033 per 1,000 records (Flash-Lite list price; $0.009 on Haiku 5.5) vs $13.64 sending every candidate pair; measured 250 input / 40 output tokens per pair | `npm run bench:cost` |
+| Like-for-like | across 4,753 seller pairs selling an identical variant, 75% differ by ≥10%; cheapest vs median offer saves a median 21%; 40% of pairs differ in cancellation terms | `npm run build:catalog` |
+| Serving (production, client in India) | search p50 57 ms / p95 148 ms and product p50 54 / p95 78, 0 supplier calls; price check p95 171 ms with 0.08 supplier calls per request; 10 identical checks at once, cache off: 3 calls | `npm run bench:load` |
+| Matching vs human labels | 400 stratified real pairs, up to four labellers (all share the first 50; A and B split the rest, C and D give second opinions); gold = majority, agreement as Krippendorff's α; results appear once 150 pairs are settled | `npm run eval:match` |
+
+Labelling page: `/?label` (team code = `LABEL_CODE`): name, slot A–D, a 90-second demo video, then 225 pairs, A in blue and B in amber, with a link to each listing on Viator. Answers queue on the device and retry, so a phone going offline loses nothing. `npm run eval:match` also writes `data/labels/review-v1.json`: disputed, "other" and can't-tell pairs for the team to settle together. The demo video is recorded from the real page with `node scripts/dev/label-demo-video.mjs mobile|desktop` (demo pairs come from listings outside the labelling set; the video is not committed because it shows supplier content). Supplier content stays out of git: raw crawls live in `data/raw/` (ignored), label pairs are stored as ids, the served catalog lives in Redis.
+
+Rebuild everything: `npm run ingest:dubai` (needs `VIATOR_API_KEY`), `npm run eval:arbitrate` (needs `GEMINI_API_KEY`; answers cached on disk), `npm run build:catalog`, `npm run bench:scale`, `npm run bench:cost`, `npm run bench:load -- https://offergraph-ecru.vercel.app`.
+
 ## Search, follow-up questions and personalisation
 
 Type a trip in the search bar. OfferGraph turns it into a structured trip intent (destination, things to do or hotel, travellers, dates, budget, must-haves, preferences). If something required is missing, a follow-up dialog asks for it (answers from earlier searches are pre-selected; they are kept only in this browser). Singapore opens the multi-supplier demo graph; any other destination opens **Live India** with real supplier inventory.
@@ -43,19 +74,22 @@ Names are in `.env.example`. Locally put values in `.env.local`; on Vercel set t
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis, free plan, Mumbai | set | cache, rate limits, live analytics |
 | `GEMINI_API_KEY` | Google AI Studio (free tier) | set | request understanding (backup) |
 | `ANTHROPIC_API_KEY` | console.anthropic.com (prepaid credits) | not set | Claude Haiku 5.5 as the primary understanding model |
-| `VIATOR_API_KEY`, `VIATOR_BASE_URL` | Viator affiliate, production | set | Live India things to do |
+| `VIATOR_API_KEY`, `VIATOR_BASE_URL` | Viator affiliate, production | set | Live India things to do, Dubai crawl and live price checks |
+| `LABEL_CODE` | team code (any random string) | set | labelling page and benchmark-only cache bypass |
+| `TBO_SIGHTSEEING_URL`, `TBO_USERNAME`, `TBO_PASSWORD` | TBO staging | not set | the TBO sightseeing adapter (stub until access) |
 | `HOTELBEDS_ACTIVITIES_KEY` + `_SECRET`, `HOTELBEDS_HOTELS_KEY` + `_SECRET` | developer.hotelbeds.com | key only, secret missing | a second live activities supplier, live hotels |
 
 No maps API is needed: the maps are pre-rendered from NASA and Sentinel-2 imagery, and Viator returns coordinates for each destination. Amadeus Self-Service APIs were shut down on 17 July 2026 and are not an option.
 
 ## Pages
 
+- **Dubai** (`/#/sightseeing`): canonical products per attraction, variants with the evidence for every axis, offers compared only within an identical variant ("Cheapest identical", "Cheapest with free cancellation"), live price checks, "as sellers list them" view, and a "Why are these one product?" drawer with the decisions.
 - **Live India**: real Viator inventory for the request, checks per listing with the supplier's evidence, freshness, links to book on Viator.
 - **Offers**: the request-to-offer flow. Request panel (words that produced each constraint are underlined), supplier matching, the Singapore map (hub = the family's hotel, clusters = attraction areas colored by fit, links = transfer times), the selected cluster, ranked offers, the offer detail with reasons (supplier fact / inferred / not verified) and "Recheck before booking". Supplier price changes arrive live on the map and re-rank the list.
 - **Compare**: one attraction, raw supplier feed vs OfferGraph variants. Six inclusion axes (transfer, access, meals, activity options, duration, guide and language) plus offer terms (cancellation, availability, payment terms, price checked).
 - **Hotels**: property equivalence with evidence, golden record with best-image choice, one row per room and policy with the chosen supplier and alternatives, a human review queue for unresolved look-alikes.
 - **Network**: rollout plan across Indian outbound markets (Singapore live in this demo; other market sizes are illustrative).
-- **Benchmark**: every number computed in the browser on the labelled set.
+- **Benchmark**: real-data tab (Dubai corpus, scale runs, cost, serving) and the synthetic Singapore tab computed in the browser.
 
 ## How it works (`src/engine/`)
 

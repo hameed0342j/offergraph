@@ -334,3 +334,28 @@
   border-radius: 1rem 1rem 0 0;
   box-shadow: inset 0 1px 0 rgba(222, 255, 71, 0.35);
 }
+
+/* music-app pass: matrix header on the card colour; on phones the row labels stay pinned while the
+   variant columns scroll sideways */
+.mx-headrow {
+  background: rgba(18, 20, 15, 0.98);
+}
+.mx-row {
+  border-bottom-color: rgba(255, 255, 255, 0.045);
+}
+.mx-col-head b {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+@media (max-width: 899px) {
+  .mx-axis {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #12140f;
+    box-shadow: 8px 0 12px -8px rgba(0, 0, 0, 0.8);
+  }
+  .mx {
+    --axis: 11rem;
+  }
+}

@@ -1,0 +1,336 @@
+/* OfferGraph design system (docs/redesign/DESIGN_SYSTEM.md).
+   New components are px-based and prefixed og-, so they do not depend on the fluid root size that the
+   map pages still use. Poster type (ref 01), editorial grid (ref 02), one glass stage (ref 03). */
+
+:root {
+  --f-display: 'Archivo Variable', 'Archivo', 'Arial Narrow', sans-serif;
+  --f-text: 'Figtree Variable', 'Figtree', 'Inter Variable', system-ui, sans-serif;
+  --f-poster: 'Archivo Variable', 'Archivo', 'Arial Narrow', sans-serif;
+  --f-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  --ink: #0b0c0a;
+  --ink-2: #141612;
+  --ink-3: #1e211b;
+  --paper: #eeebe4;
+  --paper-2: #e3dfd6;
+  --paper-ink: #1a1916;
+  --paper-ink-2: #5d5a52;
+  --rule: rgba(255, 255, 255, 0.1);
+  --rule-strong: rgba(255, 255, 255, 0.22);
+
+  --pass: #c6f432;
+  --fail: #ff6b5b;
+  --unknown: #8f928b;
+  --warn: #f5c451;
+
+  /* spacing (px) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --s10: 128px;
+
+  --gutter: 24px;
+  --margin: clamp(20px, 3.2vw, 48px);
+  --maxw: 1440px;
+
+  /* radius: tags < controls < cards < stage */
+  --rd-tag: 4px;
+  --rd-ctl: 10px;
+  --rd-card: 20px;
+  --rd-stage: 32px;
+
+  --elev: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+
+  /* motion */
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 420ms;
+  --dur-4: 800ms;
+  --ease-snap: cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* ---------- type ---------- */
+.og-display {
+  /* music-app headline: heavy geometric sans, sentence case, tight tracking */
+  font-family: var(--f-text);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+.og-display.wide {
+  font-stretch: 118%;
+  letter-spacing: -0.03em;
+}
+.og-h1 {
+  font-family: var(--f-text);
+  font-weight: 900;
+  font-size: clamp(32px, 4vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  margin: 0;
+}
+.og-h2 {
+  font: 800 clamp(22px, 2vw, 30px) / 1.1 var(--f-text);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.og-h3 {
+  font: 600 18px / 1.3 var(--f-text);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.og-lede {
+  font: 400 clamp(16px, 1.35vw, 19px) / 1.5 var(--f-text);
+  color: var(--text-2);
+  margin: 0;
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+.og-body {
+  font: 400 15px / 1.55 var(--f-text);
+  color: var(--text-2);
+}
+.og-micro {
+  font: 500 11px / 1.3 var(--f-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.og-num {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-stretch: 112%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+}
+
+/* ---------- editorial structure (ref 02) ---------- */
+.og-wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 var(--margin);
+}
+.og-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+.og-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s4);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--rule-strong);
+  margin-bottom: var(--s6);
+}
+.og-section-head .og-index {
+  font: 500 12px var(--f-mono);
+  color: var(--lime);
+  letter-spacing: 0.06em;
+}
+.og-section-head .og-micro {
+  margin-left: auto;
+}
+/* vertical rail with supporting information */
+.og-rail {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 500 11px / 1 var(--f-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  display: flex;
+  gap: var(--s5);
+  white-space: nowrap;
+}
+.og-rail b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---------- controls ---------- */
+.og-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  height: 44px;
+  padding: 0 var(--s5);
+  border-radius: var(--rd-ctl);
+  font: 600 15px var(--f-text);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    transform var(--dur-1) var(--ease),
+    background var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
+}
+.og-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.og-btn:active {
+  transform: scale(0.97);
+}
+.og-btn.primary {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.og-btn.primary:hover {
+  background: #eaff7a;
+}
+.og-btn.secondary {
+  border: 1px solid var(--rule-strong);
+  color: var(--text);
+}
+.og-btn.secondary:hover {
+  border-color: var(--text-2);
+  background: rgba(255, 255, 255, 0.04);
+}
+.og-btn.ghost {
+  color: var(--text-2);
+  padding: 0 var(--s3);
+}
+.og-btn.ghost:hover {
+  color: var(--text);
+}
+.og-btn.on-paper.primary {
+  background: var(--paper-ink);
+  color: var(--paper);
+}
+.og-btn.on-paper.secondary {
+  border-color: rgba(26, 25, 22, 0.25);
+  color: var(--paper-ink);
+}
+
+/* status tag: square-ish, never confused with a button */
+.og-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--rd-tag);
+  font: 600 11px var(--f-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.og-tag.lime {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.og-tag.coral {
+  background: var(--coral);
+  color: #1a0a05;
+}
+.og-tag.pass {
+  color: var(--pass);
+  background: rgba(198, 244, 50, 0.1);
+}
+.og-tag.fail {
+  color: var(--fail);
+  background: rgba(255, 107, 91, 0.1);
+}
+
+/* ---------- surfaces ---------- */
+.og-card {
+  background: var(--ink-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--rd-card);
+}
+.og-paper {
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-radius: var(--rd-card);
+  box-shadow: var(--elev);
+}
+/* glass is reserved for the stage and the floating nav (ref 03) */
+.og-glass {
+  background: rgba(18, 20, 16, 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    var(--elev);
+}
+/* film grain for poster moments (ref 01) */
+.og-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* scroll container for document-style pages (the map pages keep a fixed body) */
+.og-page {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--ink);
+  font-size: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+/* ---------- reveal on scroll ---------- */
+.og-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity var(--dur-4) var(--ease),
+    transform var(--dur-4) var(--ease);
+}
+.og-reveal.in {
+  opacity: 1;
+  transform: none;
+}
+/* display words rise from a mask */
+.og-rise {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+.og-rise > span {
+  display: block;
+  animation: og-rise var(--dur-4) var(--ease) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes og-rise {
+  from {
+    transform: translateY(105%);
+    font-stretch: 75%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .og-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .og-rise > span {
+    animation: none;
+  }
+  .og-btn {
+    transition: none;
+  }
+}

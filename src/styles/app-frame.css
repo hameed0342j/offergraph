@@ -1,0 +1,241 @@
+/* Offer flow, Hotels and Rollout network laid out like a music desktop app:
+   left sidebar (the request / library), the map as the framed main view, a right sidebar for the
+   selection ("now playing"), and a black player bar along the bottom.
+   The maps keep their own camera (centred on the window), so the frame is drawn symmetrically
+   around the centre and nothing on the map moves. Desktop only: phones keep the stacked layout. */
+
+@media (min-width: 900px) {
+  /* --- the main view: everything outside this rounded frame is painted ink */
+  .offers::before {
+    content: '';
+    position: fixed;
+    left: 27.6rem;
+    right: 27.6rem;
+    top: 0.8rem;
+    bottom: 7.2rem;
+    z-index: -1;
+    border-radius: 1.2rem;
+    box-shadow: 0 0 0 200vmax var(--bg);
+    pointer-events: none;
+  }
+
+  /* --- the two sidebars */
+  .offers .col-left::before,
+  .offers .col-right::before {
+    content: '';
+    position: fixed;
+    top: 0.8rem;
+    bottom: 7.2rem;
+    width: 26rem;
+    z-index: -1;
+    border-radius: 1.2rem;
+    background: #0f110d;
+    pointer-events: none;
+  }
+  .offers .col-left::before {
+    left: 0.8rem;
+  }
+  .offers .col-right::before {
+    right: 0.8rem;
+  }
+  .offers .col-left {
+    bottom: 8.2rem;
+  }
+  .offers .col-right {
+    bottom: 8.2rem;
+  }
+  .offers .col .panel {
+    background: #171a13;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .offers .hdr-title {
+    font-size: 3.4rem;
+  }
+
+  /* hotels: the rooms table floats inside the main view like a lyrics card */
+  .htl .rooms-float {
+    left: 28.8rem;
+    right: 28.8rem;
+    bottom: 8.4rem;
+  }
+
+  /* --- the player bar */
+  .toolbar {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    height: 6.4rem;
+    padding: 0 1.6rem;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    background: #000;
+    z-index: 6;
+  }
+  .toolbar .pill-bar {
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .toolbar .pill-btn {
+    height: 3rem;
+    padding: 0 1.3rem;
+  }
+  .toolbar .pill-btn.on {
+    background: var(--lime);
+    color: var(--lime-ink);
+  }
+  .tb-filters {
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  }
+  .tb-legend {
+    position: absolute;
+    right: 1.6rem;
+    font-size: 0.95rem;
+  }
+  .tb-note {
+    position: absolute;
+    left: 1.6rem;
+    color: var(--text-3);
+    font-size: 0.95rem;
+  }
+
+  /* offer flow: the offer ranked first, like the track that is playing */
+  .tb-now {
+    position: absolute;
+    left: 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    max-width: calc(50vw - 30rem);
+    min-width: 0;
+  }
+  .tb-now .thumb {
+    width: 4.4rem;
+    height: 4.4rem;
+    border-radius: 0.4rem;
+  }
+  .tb-now > span:not(.tb-eq) {
+    display: grid;
+    min-width: 0;
+  }
+  .tb-now small {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--lime);
+  }
+  .tb-now b {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .tb-now em {
+    font-style: normal;
+    font-size: 1rem;
+    color: var(--text-3);
+  }
+  .tb-now b,
+  .tb-now em {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tb-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 0.2rem;
+    height: 1.4rem;
+    flex: none;
+  }
+  .tb-eq i {
+    width: 0.3rem;
+    background: var(--lime);
+    border-radius: 1px;
+    transform-origin: bottom;
+    animation: tb-eq 900ms ease-in-out infinite alternate;
+  }
+  .tb-eq i:nth-child(1) {
+    height: 60%;
+  }
+  .tb-eq i:nth-child(2) {
+    height: 100%;
+    animation-delay: -300ms;
+  }
+  .tb-eq i:nth-child(3) {
+    height: 40%;
+    animation-delay: -600ms;
+  }
+  @keyframes tb-eq {
+    to {
+      transform: scaleY(0.35);
+    }
+  }
+
+  /* rollout network: the plan as a scrubber */
+  .tb-timeline {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    font-size: 1rem;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+  .tb-timeline b {
+    color: var(--lime);
+    font-weight: 800;
+    margin-right: 0.3rem;
+  }
+  .tb-scrub {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.4rem;
+    width: 30rem;
+  }
+  .tb-scrub i {
+    height: 0.5rem;
+    border-radius: 99rem;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .tb-scrub i.on {
+    background: var(--lime);
+    box-shadow: 0 0 1rem rgba(222, 255, 71, 0.45);
+  }
+}
+
+/* phones: the "now playing" and timeline stay out of the stacked layout */
+@media (max-width: 899px) {
+  .tb-now,
+  .tb-timeline {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-eq i {
+    animation: none;
+  }
+}
+
+/* search: a pill like a music app's search field, always below the pixel-sized top nav */
+.search {
+  top: max(4.85rem, 72px);
+  border: 0;
+  border-radius: 99rem;
+  background: rgba(31, 34, 27, 0.96);
+  box-shadow: 0 1rem 3rem -1rem rgba(0, 0, 0, 0.8);
+}
+.search:focus-within {
+  box-shadow:
+    0 0 0 2px var(--text),
+    0 1rem 3rem -1rem rgba(0, 0, 0, 0.8);
+}
+@media (max-width: 899px) {
+  /* in the phone flow the bar is not fixed: no desktop offset (it used to slide over the page title) */
+  .search {
+    top: auto;
+  }
+}

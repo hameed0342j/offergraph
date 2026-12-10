@@ -1,0 +1,213 @@
+/* Music-app skin for every page (loaded after the view styles).
+   Solid dark surfaces instead of glass borders, heavy sentence-case headings, pill buttons,
+   chips like filter chips, rows that light up on hover like a tracklist. Colours stay OfferGraph's. */
+
+:root {
+  --m-card: #12140f;
+  --m-card-2: #181b14;
+  --m-hi: #23271e;
+  --m-hover: rgba(255, 255, 255, 0.07);
+}
+
+body {
+  font-feature-settings: normal;
+}
+
+/* ---------------------------------------------------------------- panels = cards */
+.panel {
+  background: rgba(18, 20, 15, 0.96);
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 1.6rem 4rem -2rem rgba(0, 0, 0, 0.8);
+}
+.ph-title {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: 1.3rem;
+}
+.ph-icon {
+  color: var(--lime);
+}
+.icon-btn,
+.count-pill {
+  border: 0 !important;
+  border-radius: 99rem !important;
+  background: var(--m-hi) !important;
+}
+.icon-btn:hover {
+  background: #30352a !important;
+  transform: scale(1.05);
+}
+.icon-btn {
+  transition:
+    transform 160ms var(--ease),
+    background 200ms var(--ease);
+}
+
+/* big numbers read like a play count */
+.big-num {
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.tile {
+  border: 0 !important;
+  background: var(--m-hi) !important;
+  border-radius: 0.8rem !important;
+}
+.tile-val {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+/* chips: filter chips */
+.chip {
+  background: var(--m-hi);
+  font-weight: 600;
+}
+.chip-delta {
+  font-weight: 700;
+}
+
+/* buttons: pills */
+.btn-wide {
+  border: 0;
+  border-radius: 99rem;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+  transition:
+    transform 160ms var(--ease),
+    background 200ms var(--ease);
+}
+.btn-wide:hover {
+  background: #fff;
+  transform: scale(1.02);
+}
+.pill-bar {
+  border: 0;
+  background: rgba(24, 27, 20, 0.94);
+}
+.pill-btn {
+  font-weight: 600;
+}
+.pill-btn.on {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+/* rows: tracklist hover */
+.tbl-row::before {
+  border-radius: 0.6rem;
+}
+.tbl-row:hover::before,
+.tbl-row.sel::before {
+  background: var(--m-hover);
+}
+.tbl-name {
+  font-weight: 600;
+}
+.tbl-score {
+  font-weight: 700;
+}
+.thumb,
+.mark.more {
+  border: 0;
+  border-radius: 0.4rem;
+}
+
+/* ---------------------------------------------------------------- page headers */
+.chip-live {
+  height: 2.2rem;
+  padding: 0 0.95rem;
+  border-radius: 99rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.hdr-status {
+  font-weight: 500;
+}
+.hdr-title {
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+}
+.hdr-meta {
+  font-weight: 500;
+}
+
+/* scrolling pages get a coloured header wash, like a playlist page */
+.page.bench::before,
+.cmp::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 34rem;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--wash, #3d4a12) 0%, rgba(4, 5, 4, 0) 100%);
+  opacity: 0.85;
+}
+.page.bench {
+  --wash: #4a2414;
+  isolation: isolate;
+}
+.cmp {
+  --wash: #1d3b2b;
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn,
+  .btn-wide {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- shared play button */
+.m-play {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--lime-ink);
+  box-shadow: 0 10px 30px -8px rgba(222, 255, 71, 0.45);
+  transition:
+    transform 160ms var(--ease),
+    background 200ms var(--ease);
+}
+.m-play svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  margin-left: 3px;
+}
+.m-play:hover {
+  transform: scale(1.06);
+  background: #eaff7a;
+}
+.m-play:active {
+  transform: scale(0.97);
+}
+
+/* bigger playlist-style titles on the scrolling pages */
+.page.bench .hdr-title {
+  font-size: 6.4rem;
+  margin-top: 1.4rem;
+}
+.cmp .hdr-title {
+  font-size: 4.6rem;
+}
+@media (max-width: 899px) {
+  .page.bench .hdr-title {
+    font-size: 4.4rem;
+    white-space: normal;
+  }
+  .cmp .hdr-title {
+    font-size: 3.6rem;
+    white-space: normal;
+  }
+}
