@@ -1,0 +1,222 @@
+/* Maps and charts, music-app pass.
+   Maps: duotone basemap (ink shadows, lime-olive light), pill labels, the selected cluster's dashed ring
+   turns slowly like a record, dashed routes flow toward the hub.
+   Charts: histograms read like an audio waveform, month bars like an equaliser, tracks like a progress bar.
+   Positions, sizes and values are unchanged: only how they are drawn. */
+
+/* ---------------------------------------------------------------- basemap duotone */
+.city-world {
+  filter: grayscale(1) contrast(1.12) brightness(0.95);
+}
+/* the tint sits above the map (outside its filter), below the vignette and the drawing */
+.city-vignette::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(160deg, #5c7419 0%, #34481a 50%, #1c3324 100%);
+  mix-blend-mode: color;
+  opacity: 0.85;
+}
+.city-light {
+  background: radial-gradient(38% 48% at 49% 47%, rgba(222, 255, 71, 0.1), rgba(222, 255, 71, 0.03) 55%, rgba(0, 0, 0, 0) 80%);
+}
+
+/* ---------------------------------------------------------------- routes and clusters */
+.link {
+  animation: m-flow 40s linear infinite;
+}
+/* keep the intro fade on network routes, then let them flow once the page has settled */
+.link.a-fade {
+  animation:
+    fade-in var(--dur, 500ms) var(--ease-soft) var(--d, 0ms) both,
+    m-flow 40s linear infinite;
+}
+html.settled .link {
+  animation: m-flow 40s linear infinite !important;
+}
+@keyframes m-flow {
+  to {
+    stroke-dashoffset: -480;
+  }
+}
+.cl.eligible .disc {
+  fill: rgba(222, 255, 71, 0.2);
+  filter: drop-shadow(0 0 0.9rem rgba(222, 255, 71, 0.45));
+}
+.cl .ring-out {
+  stroke: rgba(222, 255, 71, 0.7);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-spin 14s linear infinite;
+}
+@keyframes m-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.hub-out {
+  fill: rgba(222, 255, 71, 0.16);
+  stroke: rgba(222, 255, 71, 0.6);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-beat 1.8s var(--ease) infinite;
+}
+@keyframes m-beat {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.7;
+  }
+}
+
+/* ---------------------------------------------------------------- labels, popover, toast */
+.map-pill {
+  height: 2.2rem;
+  padding: 0 0.85rem;
+  border-radius: 99rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  background: var(--text);
+}
+.map-pill span {
+  font-weight: 600;
+}
+.map-pill b {
+  font-weight: 800;
+}
+.map-pill:hover {
+  background: #fff;
+}
+.map-pill.sel-pill {
+  background: var(--lime);
+}
+.hub-pill {
+  border-radius: 99rem;
+  height: 2.4rem;
+  padding: 0 1rem;
+  font-weight: 800;
+}
+.link-label {
+  border-radius: 99rem;
+  padding: 0.25rem 0.75rem;
+  background: rgba(10, 12, 8, 0.85);
+}
+.link-label b {
+  font-weight: 800;
+}
+.popover {
+  border: 0;
+  border-radius: 1rem;
+  background: rgba(18, 20, 15, 0.96);
+}
+.pop-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.pop-stats {
+  border-top: 0;
+}
+.pop-stats b {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.pop-thumbs .thumb {
+  border-radius: 0.4rem;
+}
+.map-event {
+  border: 0;
+  border-radius: 99rem;
+  background: #1f2a0b;
+}
+.ev-text b {
+  font-weight: 800;
+}
+
+/* ---------------------------------------------------------------- charts */
+/* progress-bar tracks */
+.track {
+  height: 0.4rem;
+  background: rgba(255, 255, 255, 0.14);
+}
+.fill {
+  background: #c8cbc4;
+}
+.rows > div:hover .fill.grey {
+  background: #fff;
+}
+.row-val {
+  font-weight: 700;
+}
+
+/* histogram as a waveform: bars grow from the middle, rounded ends */
+.hist {
+  align-items: center;
+  gap: 0.28rem;
+}
+.hist i {
+  transform-origin: center;
+  border-radius: 99rem;
+  min-height: 0.4rem;
+}
+.hist .arbiter {
+  background: #e8e8e4;
+}
+.hist .apart {
+  background: rgba(255, 255, 255, 0.22);
+}
+.legend3 > div {
+  border-left: 0;
+  padding-left: 0;
+}
+.legend3 small {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.legend3 small::before {
+  content: '';
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+.legend3 b {
+  font-weight: 800;
+  font-size: 1.3rem;
+}
+
+/* month bars as an equaliser */
+.bars {
+  gap: 0.35rem;
+}
+.bars i {
+  border-radius: 99rem;
+  background: rgba(255, 255, 255, 0.18);
+}
+.bars i.on {
+  background: var(--lime);
+  box-shadow: 0 0 1.2rem rgba(222, 255, 71, 0.45);
+}
+.bars-head b {
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .link,
+  html.settled .link {
+    animation: none !important;
+  }
+  .link,
+  .cl .ring-out,
+  .hub-out {
+    animation: none;
+  }
+}

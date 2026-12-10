@@ -19,6 +19,7 @@ import { LABEL_MODE, LabelPage } from './views/Label'
 import { Placeholder } from './views/Placeholder'
 import { HomeView } from './views/Home'
 import './styles/music.css'
+import './styles/music-maps.css'
 
 function Screens() {
   const vp = useViewport()
