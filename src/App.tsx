@@ -20,6 +20,8 @@ import { Placeholder } from './views/Placeholder'
 import { HomeView } from './views/Home'
 import './styles/music.css'
 import './styles/music-maps.css'
+import './styles/app-frame.css'
+import './styles/stage.css'
 
 function Screens() {
   const vp = useViewport()

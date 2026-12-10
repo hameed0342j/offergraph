@@ -4,72 +4,61 @@ import {
   BadgeCheck,
   CircleAlert,
   CircleCheck,
-  Gauge,
-  GitBranch,
   Globe,
-  Layers,
   Loader2,
   MapPin,
-  MessageSquareText,
   Pencil,
+  Play,
   RefreshCw,
   Sparkles,
-  Tag,
-  Trophy,
   Users,
-  Combine,
   X,
 } from 'lucide-react'
 import { CLUSTERS } from '../data/sg/catalog'
 import { SUPPLIER_BY_ID } from '../data/suppliers'
-import { clock, freshness, SUPPLIER_LABEL, type Result } from '../engine/rank'
+import { clock, freshness, MODES, SUPPLIER_LABEL, type Result } from '../engine/rank'
 import type { Intent } from '../engine/intent'
 import { useStore, fmtINR } from '../state/store'
-import { BarRow, Bars, d, Histogram, Legend3, Panel, PanelHead, SupplierMark, Thumb, Tile } from '../ui/kit'
+import { Bars, d, Histogram, SupplierMark, Thumb } from '../ui/kit'
 import { go } from '../shell/route'
 import { personalChips } from '../engine/travelIntent'
 import './offers.css'
 
 export function OffersView() {
-  const { ranking, data, intent, cluster, now, focus, travel } = useStore()
+  const { ranking, data, intent, cluster, focus, travel, now } = useStore()
   const kids = (travel.party.children ?? 0) > 0
   const title = kids ? 'Family day out' : travel.party.adults === 2 ? 'Day out for two' : travel.party.adults === 1 ? 'Solo day out' : 'Day out'
   const latest = Math.max(...ranking.results.flatMap((r) => (r.best ? [r.best.offer.checkedAt] : [])))
   const c = CLUSTERS.find((x) => x.id === cluster)!
   const focused = focus ? ranking.results.find((r) => r.variant.id === focus) ?? null : null
 
+  // music-app layout: left = the request (your library), right = the selected cluster (now playing) and the
+  // ranked offers (up next), centre = the map, bottom = the player bar (Toolbar)
   return (
-    <div className="offers">
-      <header className="hdr">
-        <div className="hdr-top a-blur" style={d(180)}>
-          <span className="chip-live">Live offers</span>
-          <span className="hdr-status">
+    <div className="offers stage">
+      <aside className="col col-left st-side">
+        <header className="st-head a-blur" style={d(180)}>
+          <span className="st-kicker">
             <i className="dot lime-dot" />
-            Prices checked {clock(latest)}
+            Live offers · prices checked {clock(latest)}
           </span>
-        </div>
-        <h1 className="hdr-title a-blur" style={d(230, { ['--b' as string]: '0.8rem', ['--dur' as string]: '760ms' })}>
-          {title}
-        </h1>
-        <div className="hdr-meta a-blur" style={d(330)}>
-          <span>
-            <Users />
-            {intent.party ? `${intent.party.adults} adults, ${intent.party.children} children` : 'Party not set'}
-          </span>
-          <span>
-            <Globe />
-            Singapore, {data.res.entities.length} attractions
-          </span>
-        </div>
-
-      </header>
-
-      <aside className="col col-left">
+          <h1>{title}</h1>
+          <p className="st-meta">
+            <span>
+              <Users />
+              {intent.party ? `${intent.party.adults} adults, ${intent.party.children} children` : 'Party not set'}
+            </span>
+            <span>
+              <Globe />
+              Singapore, {data.res.entities.length} attractions
+            </span>
+          </p>
+        </header>
         <RequestPanel />
         <MatchingPanel />
       </aside>
 
-      <aside className="col col-right">
+      <aside className="col col-right st-side">
         <ClusterPanel clusterId={c.id} />
         <RankedPanel now={now} />
       </aside>
@@ -113,44 +102,53 @@ function RequestPanel() {
   const { intent, ranking, travel } = useStore()
   const base = ranking.funnel[0]?.value || 1
   const chips = personalChips(travel)
+  const last = ranking.funnel.length - 1
   return (
-    <Panel delay={1250} className="p-request">
-      <PanelHead
-        delay={1300}
-        icon={<MessageSquareText />}
-        title="Request"
-        action={
-          <button className="icon-btn" aria-label="Change the request" title="Change the request" onClick={() => window.dispatchEvent(new Event('og:edit-request'))}>
-            <Pencil />
-          </button>
-        }
-      />
-      <p className="req-text a-blur" style={d(1350)}>
-        <Highlighted intent={intent} />
-      </p>
-      {chips.length > 0 && (
-        <div className="personal a-blur" style={d(1380)} aria-label="Personalised for">
-          {chips.slice(0, 4).map((c) => (
-            <span key={c} className="chip">
+    <>
+      <section className="st-req a-blur" style={d(1250)}>
+        <p className="st-quote">
+          <Highlighted intent={intent} />
+        </p>
+        <div className="st-req-foot">
+          {chips.slice(0, 3).map((c) => (
+            <span key={c} className="st-chip">
               {c}
             </span>
           ))}
+          <button className="st-edit" onClick={() => window.dispatchEvent(new Event('og:edit-request'))}>
+            <Pencil />
+            Edit
+          </button>
         </div>
-      )}
-      <div className="rows">
-        {ranking.funnel.map((f, i) => (
-          <BarRow
-            key={f.label}
-            delay={1400 + i * 70}
-            label={f.label}
-            kind={f.kind === 'base' ? undefined : f.kind === 'soft' ? 'preference' : 'must'}
-            value={f.value}
-            frac={f.value / base}
-            tone={f.kind === 'result' ? 'lime' : f.kind === 'soft' ? 'dim' : 'grey'}
-          />
-        ))}
-      </div>
-    </Panel>
+      </section>
+      <section className="st-block a-blur" style={d(1400)}>
+        <h2>Narrowed down</h2>
+        <ol className="st-tracks">
+          {ranking.funnel.map((f, i) => (
+            <li key={f.label} className={i === last ? 'on' : ''}>
+              <span className="n">{i === last ? <Eq /> : i + 1}</span>
+              <span className="l">
+                {f.label}
+                {f.kind !== 'base' && f.kind !== 'result' && <em>{f.kind === 'soft' ? 'preference' : 'must'}</em>}
+              </span>
+              <b>{f.value}</b>
+              <i className={f.kind === 'soft' ? 'soft' : ''} style={{ width: `${Math.max(2, (f.value / base) * 100)}%` }} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    </>
+  )
+}
+
+/** three bars that move, like the track that is playing */
+function Eq() {
+  return (
+    <span className="st-eq" aria-hidden>
+      <i />
+      <i />
+      <i />
+    </span>
   )
 }
 
@@ -160,35 +158,35 @@ function MatchingPanel() {
   const variants = data.res.entities.reduce((s, e) => s + e.variants.length, 0)
   const cut = Math.round((1 - variants / data.records.length) * 100)
   return (
-    <Panel delay={1450} className="p-match">
-      <PanelHead delay={1650} icon={<Combine />} title="Supplier matching" onAction={() => go('compare')} actionLabel="Open comparison" />
-      <div className="big-row">
-        <div className="big a-blur" style={d(1700)}>
-          <span className="big-num">{data.res.entities.length}</span>
-          <span className="big-unit">attractions</span>
-        </div>
-        <span className="chip-delta a-blur" style={d(1760)} title={`${data.records.length} supplier records became ${variants} distinct variants`}>
-          −{cut}% listings
-        </span>
-      </div>
-      <div className="sub a-blur" style={d(1760)}>
-        {data.res.candidatePairs.toLocaleString('en-IN')} pairs from {data.records.length} records, {Math.round(data.res.ms + data.parseMs)} ms
-      </div>
+    <section className="st-block st-match a-blur" style={d(1600)}>
+      <h2>
+        Supplier matching
+        <button className="st-link" onClick={() => go('compare')}>
+          Compare <ArrowRight />
+        </button>
+      </h2>
+      <p className="st-big">
+        <b>{data.res.entities.length}</b> attractions from {data.records.length} records <span className="st-pill">−{cut}% listings</span>
+      </p>
       <Histogram bins={h.bins} tone={h.decision} delay={1850} />
-      <div className="hist-axis a-fade" style={d(2050)}>
-        <span>1.0</span>
-        <span>match score</span>
-        <span>0</span>
-      </div>
-      <Legend3
-        delay={2100}
-        items={[
-          { label: 'Auto-linked', value: `${h.shares[0]}%`, color: 'var(--lime)' },
-          { label: 'Arbiter', value: `${h.shares[1]}%`, color: '#c9cbc7' },
-          { label: 'Kept apart', value: `${h.shares[2]}%`, color: 'rgba(255,255,255,0.25)' },
-        ]}
-      />
-    </Panel>
+      <p className="st-legend">
+        <span>
+          <i style={{ background: 'var(--lime)' }} />
+          Auto-linked {h.shares[0]}%
+        </span>
+        <span>
+          <i style={{ background: '#e8e8e4' }} />
+          Arbiter {h.shares[1]}%
+        </span>
+        <span>
+          <i style={{ background: 'rgba(255,255,255,0.3)' }} />
+          Kept apart {h.shares[2]}%
+        </span>
+      </p>
+      <p className="st-note">
+        {data.res.candidatePairs.toLocaleString('en-IN')} pairs scored in {Math.round(data.res.ms + data.parseMs)} ms, in this browser
+      </p>
+    </section>
   )
 }
 
@@ -205,96 +203,104 @@ function ClusterPanel({ clusterId }: { clusterId: string }) {
   const offers = pool.sort((a, b) => a.o.offer.priceINR - b.o.offer.priceINR).slice(0, 12)
   const rec = top?.best
   const on = offers.findIndex((x) => x.o === rec)
+  const status = results.some((r) => r.status === 'eligible') ? 'Fits the request' : results.some((r) => r.status === 'partial') ? 'Needs checks' : 'Excluded'
   return (
-    <Panel delay={1800} className="p-cluster">
-      <PanelHead delay={1850} icon={<MapPin />} title={`${c.name} cluster`} onAction={() => top && setFocus(top.variant.id)} actionLabel="Open best offer" />
-      <div className="chips a-blur" style={d(1950)}>
-        <span className="chip">
-          <MapPin className="lime" />
-          {c.area}
+    <section className="st-now a-blur" style={d(1800)} key={clusterId}>
+      <div className="st-cover">
+        {top && <Thumb photo={top.entity.photo} category={top.entity.category} />}
+        <div className="st-cover-text">
+          <span className="st-kicker">
+            <MapPin /> {c.area} · {c.transferMin} min from hotel
+          </span>
+          <h2>{c.name}</h2>
+        </div>
+        {top && (
+          <button className="m-play st-cover-play" onClick={() => setFocus(top.variant.id)} aria-label="Open the best offer here">
+            <Play />
+          </button>
+        )}
+      </div>
+      <p className="st-stats">
+        <span className={`st-status ${status === 'Fits the request' ? 'ok' : ''}`}>{status}</span>
+        <span>
+          <b>{ents.reduce((s, e) => s + e.records, 0)}</b> records
         </span>
-        <span className="chip">{c.transferMin} min from hotel</span>
-      </div>
-      <div className="tiles">
-        <Tile delay={2150} icon={<Layers />} label="Supplier records" value={ents.reduce((s, e) => s + e.records, 0)} />
-        <Tile delay={2200} icon={<GitBranch />} label="Variants" value={ents.reduce((s, e) => s + e.variants.length, 0)} />
-        <Tile delay={2300} icon={<Tag />} label="Fit the request" value={fits} />
-        <Tile delay={2350} icon={<Gauge />} label="Best fit" value={top ? Math.round(top.score) : '–'} />
-      </div>
-      <div className="bars-head a-blur" style={d(2300)}>
+        <span>
+          <b>{ents.reduce((s, e) => s + e.variants.length, 0)}</b> variants
+        </span>
+        <span>
+          <b>{fits}</b> fit
+        </span>
+        <span>
+          best fit <b>{top ? Math.round(top.score) : '–'}</b>
+        </span>
+      </p>
+      <div className="st-prices">
         <span>Fitting offers here, by price</span>
         <b>{rec ? fmtINR(rec.offer.priceINR) : '–'}</b>
       </div>
       <Bars
-        delay={2500}
+        delay={2100}
         values={offers.map((x) => x.o.offer.priceINR)}
         on={on}
         warn={offers.map((x, i) => (x.r.status !== 'eligible' || !x.o.eligible ? i : -1)).filter((i) => i >= 0 && i !== on)}
         title={(i) => `${SUPPLIER_LABEL(offers[i].o.offer.supplier)}, ${offers[i].r.entity.name}: ${fmtINR(offers[i].o.offer.priceINR)}${offers[i].o.eligible ? '' : ' (does not fit)'}`}
       />
-    </Panel>
+    </section>
   )
 }
 
 function RankedPanel({ now }: { now: number }) {
-  const { ranking, setFocus, focus, selectCluster, simulateChange, events } = useStore()
-  // taller screens show more rows instead of spreading five apart
-  const top = ranking.topPerEntity.slice(0, typeof window !== 'undefined' && window.innerHeight / (parseFloat(getComputedStyle(document.documentElement).fontSize) || 10) > 72 ? 7 : 5)
+  const { ranking, setFocus, focus, selectCluster, simulateChange, events, mode } = useStore()
+  const top = ranking.topPerEntity.slice(0, 10)
   const ev = events[0] && now - events[0].at < 8000 ? events[0] : null
   return (
-    <Panel delay={1900} className="p-ranked">
-      <PanelHead
-        delay={1950}
-        icon={<Trophy />}
-        title="Ranked offers"
-        action={
-          <button className="icon-btn" aria-label="Simulate a supplier change" title="Simulate a supplier change" onClick={simulateChange}>
-            <RefreshCw />
-          </button>
-        }
-      />
-      <div className="tbl-head a-blur" style={d(2000)}>
-        <span>Offer</span>
-        <span>Checked</span>
-        <span>Fit</span>
-      </div>
-      <div className="tbl-body">
+    <section className="st-block st-queue a-blur" style={d(1900)}>
+      <h2>
+        Up next
+        <small>ranked for your request</small>
+        <button className="st-round" aria-label="Simulate a supplier change" title="Simulate a supplier change" onClick={simulateChange}>
+          <RefreshCw />
+        </button>
+      </h2>
+      <ol className="st-q">
         {top.map((r, i) => {
           const o = r.best!.offer
           const fresh = freshness(now, o.checkedAt) > 0.85
           return (
-            <div
-              key={r.variant.id}
-              className={`tbl-row a-blur ${focus === r.variant.id ? 'sel' : ''} ${ev && ev.entityId === r.entity.id ? 'changed ' + ev.kind : ''}`}
-              style={d(2050 + i * 75, { ['--b' as string]: '0.9rem' })}
-              onClick={() => {
-                selectCluster(r.entity.cluster)
-                setFocus(focus === r.variant.id ? null : r.variant.id)
-              }}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && setFocus(r.variant.id)}
-            >
-              <span className="tbl-who">
+            <li key={r.variant.id}>
+              <button
+                className={`tbl-row ${i === 0 ? 'first' : ''} ${focus === r.variant.id ? 'sel' : ''} ${ev && ev.entityId === r.entity.id ? 'changed ' + ev.kind : ''}`}
+                onClick={() => {
+                  selectCluster(r.entity.cluster)
+                  setFocus(focus === r.variant.id ? null : r.variant.id)
+                }}
+                title={`${r.entity.name}, ${r.variant.name}: fit ${Math.round(r.score)}, checked ${clock(o.checkedAt)}`}
+              >
+                <span className="n">{i === 0 ? <Eq /> : i + 1}</span>
                 <Thumb photo={r.entity.photo} category={r.entity.category} />
-                <span style={{ minWidth: 0 }}>
-                  <div className="tbl-name">{r.entity.name}</div>
-                  <div className="tbl-sub">
-                    {r.variant.name}, {SUPPLIER_LABEL(o.supplier)}
-                  </div>
+                <span className="t">
+                  <b>{r.entity.name}</b>
+                  <em>
+                    {r.variant.name} · {SUPPLIER_LABEL(o.supplier)}
+                  </em>
                 </span>
-              </span>
-              <span className={`tbl-mid ${fresh ? 'lime' : ''}`}>{clock(o.checkedAt)}</span>
-              <span className="tbl-score">{Math.round(r.score)}</span>
-            </div>
+                <span className="p">
+                  <b>{fmtINR(o.priceINR)}</b>
+                  <em className={fresh ? 'fresh' : ''}>
+                    fit {Math.round(r.score)} · {clock(o.checkedAt)}
+                  </em>
+                </span>
+              </button>
+            </li>
           )
         })}
-      </div>
-      <button className="btn-wide a-blur" style={d(2450)} onClick={() => go('compare')}>
-        Compare all {ranking.counts.eligibleVariants} fitting offers
-        <ArrowRight />
+      </ol>
+      <button className="st-cta" onClick={() => go('compare')}>
+        Compare all {ranking.counts.eligibleVariants} fitting offers <ArrowRight />
       </button>
-    </Panel>
+      <p className="st-note">Order: {MODES[mode].label.toLowerCase()}. Click an offer for the reasons and every supplier's price.</p>
+    </section>
   )
 }
 

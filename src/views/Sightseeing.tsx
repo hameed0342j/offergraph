@@ -1,6 +1,7 @@
 // Dubai sightseeing: every seller's listing of an attraction grouped into one canonical product, split
 // into variants by what is actually included, and priced like-for-like. The "cheapest" badge only ever
 // compares offers with an identical fingerprint; everything else is shown as a different variant.
+import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Check, ChevronDown, CircleHelp, GitMerge, Layers, Play, RefreshCw, Search, Star, X } from 'lucide-react'
 import type { CatalogProduct, CatalogSummary, CatalogVariant } from '../engine/match/catalog'
@@ -579,7 +580,8 @@ function WhyDrawer({ p, onClose }: { p: CatalogProduct; onClose: () => void }) {
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [onClose])
-  return (
+  // portal: an ancestor's entrance animation can leave a filter on it, which would trap a fixed overlay
+  return createPortal(
     <div className="ss-drawer-wrap" onClick={onClose}>
       <aside className="ss-drawer" role="dialog" aria-modal="true" aria-label="Why grouped" onClick={(e) => e.stopPropagation()}>
         <button className="ss-drawer-x" onClick={onClose} aria-label="Close">
@@ -630,6 +632,7 @@ function WhyDrawer({ p, onClose }: { p: CatalogProduct; onClose: () => void }) {
         )}
         <p className="ss-note">Product checked {dateOf(p.checkedAt)}. Uncertain pairs go to an LLM in batches; pairs it cannot settle wait for a person and are never merged automatically.</p>
       </aside>
-    </div>
+    </div>,
+    document.body,
   )
 }

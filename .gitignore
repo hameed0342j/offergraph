@@ -35,3 +35,6 @@ data/raw
 
 # labelling demo video (shows supplier content); regenerate: node scripts/dev/label-demo-video.mjs mobile|desktop
 public/label/
+
+# rendered reel (render with: node motion/render.mjs)
+motion/out/

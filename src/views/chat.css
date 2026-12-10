@@ -214,3 +214,118 @@
     height: min(56rem, calc(100vh - 110px));
   }
 }
+
+/* music-app pass: brand colours instead of the blue messenger palette, pill input, lime send */
+.chat-fab {
+  border: 0;
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-weight: 800;
+  box-shadow: 0 1rem 3rem -0.6rem rgba(222, 255, 71, 0.45);
+  transition: transform 160ms var(--ease);
+}
+.chat-fab:hover {
+  transform: scale(1.04);
+}
+.chat-dot {
+  background: var(--lime-ink);
+}
+.chat {
+  border: 0;
+  border-radius: 1.2rem;
+  background: #121410;
+  color: var(--text);
+  box-shadow: 0 2rem 6rem rgba(0, 0, 0, 0.7);
+}
+.chat-head {
+  border-bottom: 0;
+  background: linear-gradient(180deg, #2a3612, #121410);
+}
+.chat-kicker {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+  color: var(--lime);
+}
+.chat-head b,
+.chat-head strong {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.chat-state,
+.chat-x,
+.chat-note,
+.chat-typing {
+  color: var(--text-3);
+}
+.chat-state.ready {
+  color: var(--lime);
+}
+.chat-state.error {
+  color: var(--red);
+}
+.chat-msg {
+  border-radius: 1.4rem 1.4rem 1.4rem 0.4rem;
+  background: #23271e;
+}
+.chat-msg.mine {
+  border-radius: 1.4rem 1.4rem 0.4rem 1.4rem;
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.chat-msg.mine time {
+  color: rgba(17, 22, 10, 0.6);
+}
+.chat-offer em {
+  color: var(--lime);
+  font-weight: 700;
+}
+.chat-msg.mine .chat-offer em {
+  color: var(--lime-ink);
+}
+.chat-input {
+  border-top: 0;
+}
+.chat-input input {
+  border: 0;
+  border-radius: 99rem;
+  padding: 0.9rem 1.4rem;
+  background: #23271e;
+}
+.chat-input input:focus {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--text);
+}
+.chat-input button {
+  border-radius: 99rem;
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-weight: 800;
+}
+.chat-foot {
+  color: var(--text-4);
+}
+.chat-call {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-family: var(--f-text);
+  font-weight: 800;
+}
+.chat-video-bar,
+.chat-video-bar button {
+  font-family: var(--f-text);
+}
+.chat-video-bar button {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.chat-video-bar button.end {
+  background: var(--coral);
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-fab {
+    transition: none;
+  }
+}

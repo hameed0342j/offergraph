@@ -1000,3 +1000,32 @@
 .lb-answer button:hover {
   background: #23271e;
 }
+
+/* labelling screen: borderless cards, bold sentence-case headings (A/B colours kept: they carry meaning) */
+.lb-top {
+  border-bottom: 0;
+}
+.lb-brand {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.lb-progress {
+  height: 4px;
+  border-radius: 99px;
+}
+.lb-cmp,
+.lb-decide {
+  border: 0;
+  border-radius: 12px;
+  background: #121410;
+}
+.lb-head {
+  background: #121410;
+}
+.lb-decide h2 {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: var(--text);
+}

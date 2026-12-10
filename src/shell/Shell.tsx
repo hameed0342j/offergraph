@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Gauge, Home as HomeIcon, Layers, LayoutGrid, Radio, SlidersHorizontal } from 'lucide-react'
 import { MODES, type Mode } from '../engine/rank'
-import { useStore } from '../state/store'
-import { d } from '../ui/kit'
+import { fmtINR, useStore } from '../state/store'
+import { d, Thumb } from '../ui/kit'
 import { DEMO, go, isDemo, PRIMARY, type Page } from './route'
 import './shell.css'
 
@@ -122,9 +122,28 @@ export function TopNav({ page }: { page: Page }) {
 const ICONS: Partial<Record<Page, typeof HomeIcon>> = { sightseeing: Layers, benchmark: Gauge, live: Radio }
 
 export function Toolbar({ onFilters }: { onFilters?: () => void }) {
-  const { mode, setMode, intent } = useStore()
+  const { mode, setMode, intent, ranking } = useStore()
+  // "now playing": the offer ranked first under the current mode
+  const top = ranking.results.find((r) => r.best && r.status === 'eligible') ?? ranking.results.find((r) => r.best)
   return (
     <div className="toolbar a-blur" style={d(2000)}>
+      {top?.best && (
+        <div className="tb-now" aria-label="Ranked first">
+          <Thumb photo={top.entity.photo} category={top.entity.category} />
+          <span>
+            <small>Ranked first · {MODES[mode].label}</small>
+            <b>{top.entity.name}</b>
+            <em>
+              {top.variant.name} · {fmtINR(top.best.offer.priceINR)}
+            </em>
+          </span>
+          <span className="tb-eq" aria-hidden>
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+      )}
       <button className="pill-bar tb-filters" onClick={onFilters ?? (() => window.dispatchEvent(new Event('og:edit-request')))} title="Must-haves come from the request: edit it to change them">
         <span className="pill-btn">
           <SlidersHorizontal />
